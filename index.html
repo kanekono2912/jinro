@@ -80,6 +80,7 @@ input[type=range]{width:100%}
 @keyframes nms{0%,6%{opacity:0}12%,70%{opacity:1}85%,100%{opacity:0}}
 @keyframes sts{0%,48%{opacity:0;transform:rotate(-12deg) scale(3)}54%,100%{opacity:1;transform:rotate(-12deg) scale(1)}}
 .win.v{background:radial-gradient(circle at 50% 35%,#ffe58a,#f5a623 40%,#3a2a8a)}
+.win.x{background:radial-gradient(circle at 50% 35%,#d9b8ff,#7b3fc4 45%,#1d0b3a)}
 .win.w{background:radial-gradient(circle at 50% 35%,#7a0d0d,#14040a 70%)}
 .em{font-size:90px;animation:bnc 1s infinite}@keyframes bnc{50%{transform:translateY(-14px) scale(1.1)}}
 .wt{font-size:20px;font-weight:800;animation:slam .6s .2s both}
@@ -93,6 +94,16 @@ input[type=range]{width:100%}
 @keyframes popk{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}40%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
 .cnt{display:flex;align-items:center;gap:10px}.cnt button{width:40px;padding:6px;margin:0}
 select{font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);max-width:58%}
+.shards{position:absolute;inset:0;z-index:3;animation:trem 1.8s both}
+.sh{position:absolute;overflow:hidden;animation:crumb 1.3s cubic-bezier(.5,0,1,.7) var(--dl) both}
+.s1{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.s1.v{background:radial-gradient(circle at 50% 35%,#ffe58a,#f5a623 40%,#3a2a8a)}
+.s1.w{background:radial-gradient(circle at 50% 35%,#7a0d0d,#14040a 70%)}
+@keyframes trem{0%{transform:scale(1.15);opacity:0}8%{transform:none;opacity:1}85%{transform:none}89%{transform:translate(7px,-4px)}93%{transform:translate(-6px,3px)}97%,100%{transform:none}}
+@keyframes crumb{to{transform:translate(var(--dx),115vh) rotate(var(--rot));opacity:.2}}
+.pre .wt{animation:slam .6s 2.9s both}
+.pre .wb{animation:slam .7s 3.2s both,shim 1.6s linear infinite}
+.pre .em{animation:slam .6s 2.8s both,bnc 1s 3.4s infinite}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -119,16 +130,26 @@ const SFX={
  slash:()=>{nz(.28,0,.7,6000,900);tn(900,.2,.02,'sawtooth',.08,200)},
  win:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,.45,i*.14,'triangle',.25))},
  lose:()=>{[330,277,220,165].forEach((f,i)=>tn(f,.5,i*.2,'sawtooth',.15))},
- ok:()=>tn(880,.12,0,'sine',.15,1320)};
+ ok:()=>tn(880,.12,0,'sine',.15,1320),
+ crumble:()=>{nz(1,0,.6,900,70);tn(90,.9,0,'sawtooth',.2,30)},
+ win3:()=>{[392,494,587,784,988].forEach((f,i)=>tn(f,.5,i*.12,'triangle',.22))}};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function later(ms,fn){const id=PID;setTimeout(()=>{if(id===PID)fn()},ms)}
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.body.appendChild(e);SFX.ok();vib(30);setTimeout(()=>e.remove(),950)}
 function tl(p,cls,inner){const ph=p&&p.photo;return `<div class="tile ${cls}" style="${ph?`background-image:url(${p.photo})`:''}">${ph?'':esc(p&&p.name?[...p.name][0]:'?')}${inner||''}</div>`}
+function shards(side){
+ const W=innerWidth,H=innerHeight,C=6,RW=10,tw=Math.ceil(W/C),th=Math.ceil(H/RW),wolf=side==='wolf';
+ const inner=`<div style="font-size:90px">${wolf?'🐺':'🎉'}</div><div style="font-size:20px;font-weight:800">${wolf?'人狼陣営':'村人陣営'}</div><div style="font-size:64px;font-weight:900">勝利…？</div>`;
+ let t='';
+ for(let i=0;i<C;i++)for(let j=0;j<RW;j++){const x=i*tw,y=j*th,d=Math.hypot((x+tw/2-W/2)/W,(y+th/2-H/2)/H);
+  t+=`<div class="sh" style="left:${x}px;top:${y}px;width:${tw+1}px;height:${th+1}px;--dl:${(1.7+d*1.1+Math.random()*.25).toFixed(2)}s;--rot:${Math.round(Math.random()*120-60)}deg;--dx:${Math.round(Math.random()*80-40)}px"><div class="s1 ${wolf?'w':'v'}" style="left:${-x}px;top:${-y}px;width:${W}px;height:${H}px">${inner}</div></div>`}
+ return `<div class="shards">${t}</div>`;
+}
 function scanEvents(){
  if(SEEN===null){SEEN=E.length?E[E.length-1].id:0;return}
  const nw=E.filter(e=>e.id>SEEN);if(!nw.length)return;SEEN=nw[nw.length-1].id;
  const byName=n=>P.find(x=>x.name===n)||{name:n};
- let night=false,win=false,dawn=false;
+ let night=false,win=false,dawn=false,pre=null;
  for(const e of nw){const b=e.body;let m;
   if(b.startsWith('ゲーム開始'))Q.push({t:'banner',cls:'start',txt:'ゲーム開始！',sub:'役職を確認して議論スタート'});
   else if(b==='投票の時間です')Q.push({t:'banner',cls:'vote',txt:'投票スタート',sub:'処刑したい人を選ぼう',dur:1300});
@@ -139,7 +160,8 @@ function scanEvents(){
   else if(m=b.match(/^(.+)が(呪殺されました|道連れになりました)$/)){if(b.includes('呪殺')&&!dawn){Q.push({t:'dawn'});dawn=true}Q.push({t:'slash',p:byName(m[1])})}
   else if(b==='昨夜は誰も死亡しませんでした')Q.push({t:'dawn'},{t:'banner',cls:'peace',txt:'平和な朝',sub:'昨夜は誰も死亡しませんでした'});
   else if(m=b.match(/^(\d+)日目の昼です$/))Q.push({t:'banner',cls:'day',txt:'☀ '+m[1]+'日目',sub:'議論スタート',dur:1200});
-  else if(b.endsWith('の勝利')){Q.push({t:'win',w:b.startsWith('人狼')?'wolf':'village'});win=true}
+  else if(m=b.match(/^(人狼|村人)陣営の勝利条件が成立$/)){pre=m[1]==='人狼'?'wolf':'village'}
+  else if(b.endsWith('の勝利')){Q.push({t:'win',w:b.startsWith('人狼')?'wolf':b.startsWith('第3')?'third':'village',pre});win=true}
  }
  if(night&&!win&&R.status==='night')Q.push({t:'banner',cls:'night',txt:'🌙 夜になりました',sub:'それぞれ行動してください',dur:1500});
  runQ();
@@ -156,13 +178,14 @@ function playAnim(a){return new Promise(res=>{
  else if(a.t==='slash'){el.className='ov slash';dur=3900;
   h=`<div class="vig2"></div><div class="shk"><div class="stg">${tl(p,'ha')}${tl(p,'hb')}<i class="cutw"><i class="cut"></i></i></div><div class="nm">${nm}</div></div><div class="rf"></div><div class="stp">襲撃</div>`;
   later(900,()=>{SFX.slash();vib([40,30,100])})}
- else if(a.t==='win'){const w=a.w,wolf=w==='wolf';dur=6200;
+ else if(a.t==='win'){const w=a.w,wolf=w==='wolf',third=w==='third';dur=third&&a.pre?9800:6200;
   const wl=P.filter(x=>R.winners&&R.winners.includes(x.id));
-  let cf='';if(!wolf)for(let i=0;i<40;i++)cf+=`<i class="cf" style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},90%,60%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*2}s"></i>`;
+  let cf='';if(!wolf)for(let i=0;i<40;i++)cf+=`<i class="cf" style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},90%,60%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${(third&&a.pre?3:0)+Math.random()*2}s"></i>`;
   const claws=wolf?[22,38,54].map((t,i)=>`<i class="claw" style="top:${t}%;animation-delay:${.1+i*.15}s"></i>`).join(''):'';
-  el.className='ov win '+(wolf?'w':'v');
-  h=`${cf}${claws}<div class="em">${wolf?'🐺':'🎉'}</div><div class="wt">${wolf?'人狼陣営':'村人陣営'}</div><div class="wb">勝利！</div><div class="wl">${wl.map(x=>`<span class="chip">${av(x)}${esc(x.name)}</span>`).join('')}</div>`;
-  wolf?SFX.lose():SFX.win();vib([100,60,100,60,200])}
+  const pre=third&&a.pre;el.className='ov win '+(wolf?'w':third?'x':'v')+(pre?' pre':'');
+  h=`${cf}${claws}<div class="em">${wolf?'🐺':third?'👑':'🎉'}</div><div class="wt">${wolf?'人狼陣営':third?'第3陣営':'村人陣営'}</div><div class="wb">勝利！</div><div class="wl">${wl.map(x=>`<span class="chip">${av(x)}${esc(x.name)}</span>`).join('')}</div>`;
+  if(pre){h+=shards(a.pre);SFX.win();later(1700,()=>{SFX.crumble();vib([80,40,80,40,160])});later(2900,()=>SFX.win3())}
+  else{wolf?SFX.lose():SFX.win();vib([100,60,100,60,200])}}
  el.innerHTML=h+'<div class="skp">タップでスキップ</div>';document.body.appendChild(el);
  let fin=false;const done=()=>{if(fin)return;fin=true;PID++;el.classList.add('out');setTimeout(()=>{el.remove();res()},250)};
  el.onclick=done;setTimeout(done,dur);
@@ -214,7 +237,7 @@ const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','�
  on_exec:[['none','何も起きない'],['voter','投票した人から1人を道連れ'],['random_alive','生存者からランダムで1人を道連れ']],
  on_attack:[['none','何も起きない'],['random_wolf','人狼からランダムで1人を道連れ'],['random_alive','生存者からランダムで1人を道連れ']],
  medium:[[false,'なし'],[true,'あり（前日の処刑者の判定を知る）']],
- win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存']]};
+ win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る（村人・人狼より優先して勝利）'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存']]};
 const LBL={team:'陣営',action:'夜の行動',counts_as:'勝敗判定での数え方',divine_as:'占われた時の結果',attack_immune:'襲撃されたら',die_on_divined:'占われたら',on_exec:'処刑されたら',on_attack:'襲撃で死んだら',medium:'霊媒の能力',win_cond:'勝利条件'};
 function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,win_cond:'survive'};formScreen()}
 function ff(k,v){FORM[k]=v}
@@ -226,7 +249,7 @@ function formScreen(){
  <div class="card"><input type="text" placeholder="役職名" maxlength="12" value="${esc(FORM.name)}" oninput="ff('name',this.value)">
  <input type="text" placeholder="役職の説明（プレイヤーに表示されます）" maxlength="200" value="${esc(FORM.desc)}" oninput="ff('desc',this.value)">
  ${Object.keys(OPT).map(fsel).join('')}
- <p class="sub">第3陣営は「最後まで生き残る」などの勝利条件を選んでください。作った役職は自分のアカウントに保存され、次のルームでも使えます。</p></div>
+ <p class="sub">第3陣営の「最後まで生き残る」は、生き残っていれば村人・人狼の勝利より優先され、第3陣営だけが勝ちます（村人・人狼は敗北）。作った役職は自分のアカウントに保存され、次のルームでも使えます。</p></div>
  <button onclick="saveRole()">保存する</button><button class="sec" onclick="closeForm()">戻る</button>`;
 }
 function closeForm(){FORM=null;R?render():home()}
@@ -380,7 +403,7 @@ function gmPlay(){
 function ended(){
  const rm={};S.forEach(s=>rm[s.player_id]=s.role);
  const wolfWin=R.winner==='wolf';
- return `<div class="card"><div class="big ${wolfWin?'red':''}">${R.winner==='none'?'ゲーム終了（中断）':wolfWin?'人狼陣営の勝利':'村人陣営の勝利'}</div></div>
+ return `<div class="card"><div class="big ${wolfWin?'red':''}">${R.winner==='none'?'ゲーム終了（中断）':R.winner==='third'?'第3陣営の勝利':wolfWin?'人狼陣営の勝利':'村人陣営の勝利'}${R.winner==='third'?'<br><span class="sub">最後まで生き残った第3陣営が、村人・人狼より優先して勝利しました</span>':''}</div></div>
  <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=!!(R.winners&&R.winners.includes(p.id));return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?esc(RI(r).n):''} ${t?'🏆':''}</span></div>`}).join('')}</div>
  ${logCard()}<button onclick="leave()">ホームに戻る</button>
  ${R.host===U.id?`<button class="sec" onclick="if(confirm('このルームのデータを削除します'))rpc('delete_room',{p_room:R.id}).then(leave)">ルームのデータを削除（ホスト）</button>`:''}`;
