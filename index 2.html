@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>オンライン人狼</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--sub:#6b6b70;--ac:#5b4bdb;--ac2:#ece9ff;--bd:#e2e0da;--red:#d03c3c;--night:#1f2340;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#16161a;--card:#222228;--tx:#f2f2f5;--sub:#9a9aa5;--ac:#8f82ff;--ac2:#2c2955;--bd:#34343c;--red:#ff6b6b;--night:#0d0f24;color-scheme:dark}}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:16px}
+body.night{background:var(--night)}
+#app{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;margin:8px 0}h2{font-size:18px;margin:4px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.bar{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);padding:6px 2px}
+button{width:100%;font-size:17px;padding:14px;border-radius:12px;border:0;background:var(--ac);color:#fff;margin:6px 0;font-weight:600}
+button.sec{background:var(--ac2);color:var(--ac)}
+button.opt{background:var(--card);color:var(--tx);border:1px solid var(--bd);text-align:left}
+button:disabled{opacity:.4}
+input[type=text],input[type=number]{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin:3px 0}
+input[type=range]{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.big{font-size:28px;font-weight:800;text-align:center;margin:10px 0}
+.sub{color:var(--sub);font-size:14px}.red{color:var(--red)}.dead{text-decoration:line-through;opacity:.5}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:13px;margin:2px}
+.chip.d{background:var(--bd);color:var(--sub)}
+.pic{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ac2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px}
+.av img{width:100%;height:100%;object-fit:cover}
+.log{font-size:14px;line-height:1.7}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:9}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://gifwpzadamjeoobbtiog.supabase.co','sb_publishable_ug5AvJZAoRw3gNN0Y7yP_w_-yspE0Y3');
+const $=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const RL={citizen:['市民','特殊能力なし。議論と投票で人狼を探す。'],wolf:['人狼','夜に1人を襲撃する。'],seer:['占い師','夜に1人を占い、人狼かどうかを知る。'],knight:['騎士','夜に1人を護衛する（自分以外・連続護衛不可）。'],medium:['霊媒師','前日の処刑者が人狼だったかを知る。'],madman:['狂人','人間扱いだが人狼陣営の勝利を目指す。']};
+const ERR={'room not found':'ルームが見つかりません','game already started':'ゲームはすでに始まっています','room full':'満員です','bad target':'その相手は選べません','already voted':'投票済みです','already acted':'行動済みです','no consecutive guard':'連続護衛はできません','need at least 5 players':'5人以上必要です','too few seats':'人数が参加者数より少なくできません'};
+let U,R=null,P=[],M=null,E=[],N=[],S=[],ROLE,CH=null,SIG='',busy=false,DONE='',lastTick=0;
+let NM=ls('nm')||'',PH=ls('ph')||'',CD=new URLSearchParams(location.search).get('code')||'',MX=7;
+
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const m=Object.keys(ERR).find(k=>error.message.includes(k));toast(m?ERR[m]:error.message);if(error.message.includes('already')){error.already=true}throw error}return data}
+const av=p=>p.photo?`<img class="pic" src="${p.photo}">`:'';
+
+// ===== 起動 =====
+(async()=>{
+ try{let {data:{session}}=await sb.auth.getSession();
+  if(!session){const {data,error}=await sb.auth.signInAnonymously();if(error)throw error;session=data.session}
+  U=session.user;
+ }catch(e){$.innerHTML=`<div class="card red">ログインに失敗しました：${esc(e.message)}<br>Supabaseで Anonymous sign-ins をオンにしてください。</div>`;return}
+ const saved=ls('room');
+ if(saved&&await enter(saved))return;
+ home();
+})();
+setInterval(()=>{if(R&&R.code)refresh()},3000);
+setInterval(tickUI,1000);
+
+// ===== ホーム =====
+function home(){
+ document.body.className='';
+ $.innerHTML=`<h1>🐺 オンライン人狼</h1>
+ <div class="card"><div class="row"><label class="av">${PH?`<img src="${PH}">`:'📷'}<input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+ <input id="nm" type="text" maxlength="12" placeholder="ニックネーム" value="${esc(NM)}" oninput="NM=this.value;ls('nm',NM)"></div><p class="sub">写真は任意です</p></div>
+ <div class="card"><h2>ルームを作る</h2><div class="row"><span>人数</span><b id="mx">${MX}人</b></div>
+ <input type="range" min="5" max="15" value="${MX}" oninput="MX=+this.value;document.getElementById('mx').textContent=MX+'人'">
+ <button onclick="create()">ルーム作成</button></div>
+ <div class="card"><h2>ルームに参加</h2><input id="cd" type="text" placeholder="ルーム番号（6文字）" value="${esc(CD)}" oninput="CD=this.value"><button onclick="join()">参加</button></div>`;
+}
+function pickPhoto(el){
+ const f=el.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const m=Math.min(im.width,im.height),g=c.getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);
+  PH=c.toDataURL('image/jpeg',0.8);ls('ph',PH);URL.revokeObjectURL(u);home()};
+ im.src=u;
+}
+function needName(){if(!NM.trim()){toast('ニックネームを入力してください');return true}}
+async function create(){
+ if(needName())return;
+ try{const code=await rpc('create_room',{p_name:NM.trim(),p_max:MX,p_photo:PH||null});
+  const {data}=await sb.from('rooms').select('id').eq('code',code).single();await enter(data.id)}catch(e){}
+}
+async function join(){
+ if(needName())return;
+ try{const id=await rpc('join_room',{p_code:CD,p_name:NM.trim(),p_photo:PH||null});await enter(id)}catch(e){}
+}
+async function enter(id){
+ R={id};SIG='';DONE='';
+ if(!(await refresh(true))){R=null;ls('room',null);return false}
+ ls('room',id);sub();return true;
+}
+function leave(){if(CH)sb.removeChannel(CH);CH=null;R=null;SIG='';ls('room',null);home()}
+function sub(){
+ if(CH)sb.removeChannel(CH);
+ CH=sb.channel('room-'+R.id);
+ for(const t of ['rooms','players','events','notes'])
+  CH.on('postgres_changes',{event:'*',schema:'public',table:t,filter:(t==='rooms'?'id':'room_id')+'=eq.'+R.id},()=>refresh());
+ CH.subscribe();
+}
+// ===== 状態取得 =====
+async function refresh(first){
+ if(!R||busy)return !!R;busy=true;
+ try{
+  const id=R.id,q=t=>sb.from(t).select('*').eq(t==='rooms'?'id':'room_id',id);
+  const [a,b,c,d,e]=await Promise.all([q('rooms').single(),q('players'),q('events').order('id'),q('notes').order('id'),q('secrets')]);
+  const pl=(b.data||[]).sort((x,y)=>x.id<y.id?-1:1),m=pl.find(x=>x.user_id===U.id);
+  if(a.error||!a.data||!m){if(!first){toast('ルームから外れました');leave()}return false}
+  R=a.data;P=pl;M=m;E=c.data||[];N=d.data||[];S=e.data||[];
+  ROLE=(S.find(x=>x.player_id===M.id)||{}).role;
+  const sig=JSON.stringify([R,P.map(p=>[p.id,p.name,p.alive,!!p.photo]),E.length,N.length,S.length,DONE]);
+  if(sig!==SIG){SIG=sig;render()}
+  return true;
+ }finally{busy=false}
+}
+// ===== 描画 =====
+const stat=()=>({lobby:'待機中',day:R.day+'日目 昼',vote:R.day+'日目 投票',night:R.day+'日目 夜',ended:'終了'}[R.status]);
+function render(){
+ document.body.className=R.status==='night'?'night':'';
+ let h=`<div class="bar"><span>ルーム <b>${R.code}</b></span><span>${stat()}</span></div>`;
+ if(ROLE){const r=RL[ROLE];h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div class="big" style="font-size:24px">${r[0]}</div><div class="sub">${r[1]}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
+ h+=R.status==='lobby'?lobby():R.status==='ended'?ended():play();
+ $.innerHTML=h;tickUI();
+}
+function lobby(){
+ const host=R.host===U.id;
+ return `<div class="card"><h2>参加者 ${P.length}/${R.max_players}</h2>${P.map(p=>`<div class="row"><span>${av(p)}${esc(p.name)}${p.user_id===R.host?' 👑':''}</span>${host&&p.user_id!==U.id?`<button class="sec" style="width:auto;padding:6px 12px;margin:0" onclick="kick('${p.id}')">退出させる</button>`:''}</div>`).join('')}</div>
+ <div class="card"><div class="sub">ルーム番号</div><div class="big">${R.code}</div><button class="sec" onclick="share()">招待URLを共有・コピー</button></div>
+ ${host?`<div class="card"><h2>設定</h2>
+ <div class="row"><span>最大人数</span><input id="s0" type="number" min="5" max="15" value="${R.max_players}" onchange="saveSet()" style="width:90px"></div>
+ <div class="row"><span>議論(秒)</span><input id="s1" type="number" min="30" value="${R.disc_sec}" onchange="saveSet()" style="width:90px"></div>
+ <div class="row"><span>投票(秒)</span><input id="s2" type="number" min="20" value="${R.vote_sec}" onchange="saveSet()" style="width:90px"></div>
+ <div class="row"><span>夜(秒)</span><input id="s3" type="number" min="20" value="${R.night_sec}" onchange="saveSet()" style="width:90px"></div></div>
+ <button class="sec" onclick="rpc('add_bots',{p_room:R.id,p_total:R.max_players}).then(refresh).catch(()=>{})">🧪 テスト：ボットで人数を埋める</button>
+ <button ${P.length>=5?'':'disabled'} onclick="rpc('start_game',{p_room:R.id}).then(refresh).catch(()=>{})">ゲーム開始（5人以上）</button>`
+ :'<p class="sub" style="text-align:center">ホストの開始を待っています…</p>'}
+ <button class="sec" onclick="leave()">ホームに戻る</button>`;
+}
+const chips=()=>'<p>'+P.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
+const logCard=()=>`<div class="card"><h2>進行</h2><div class="log">${E.slice().reverse().slice(0,30).map(e=>esc(e.body)).join('<br>')}</div></div>`;
+function play(){
+ const al=P.filter(p=>p.alive),key=R.status+R.day+'-'+R.revote;
+ let h=`<div class="card"><div class="big" id="tm"></div>${chips()}</div>`;
+ const btns=(list,fn)=>list.map(p=>`<button class="opt" onclick="${fn}('${p.id}','${key}')">${av(p)}${esc(p.name)}</button>`).join('');
+ if(R.status==='vote'){
+  h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。見守りましょう。</p>':DONE===key?'<p>✅ 投票しました。他の人を待っています…</p>'
+   :`<h2>処刑したい人を選ぶ${R.revote?'（再投票）':''}</h2>`+btns(al.filter(p=>p.id!==M.id&&(!R.cands||R.cands.includes(p.id))),'doVote'))+'</div>';
+ }
+ if(R.status==='night'){
+  const act={wolf:'襲撃する相手',seer:'占う相手',knight:'護衛する相手'}[ROLE];
+  h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。</p>':!act?'<p>夜です。朝を待ちましょう…</p>':DONE===key?'<p>✅ 行動しました。朝を待ちましょう…</p>'
+   :`<h2>${act}を選ぶ</h2>`+btns(al.filter(p=>p.id!==M.id),'doAct'))+'</div>';
+ }
+ h+=logCard();
+ if(R.host===U.id&&R.status==='day'&&R.day===1&&P.some(p=>p.is_bot))h+=`<div class="card"><div class="sub">🧪 テスト：自分の役職を変える</div>${Object.keys(RL).map(k=>`<button class="sec" onclick="rpc('debug_set_role',{p_room:R.id,p_role:'${k}'}).then(()=>{SIG='';refresh()}).catch(()=>{})">${RL[k][0]}</button>`).join('')}</div>`;
+ if(R.host===U.id)h+=`<button class="sec" onclick="rpc('skip_phase',{p_room:R.id}).then(refresh).catch(()=>{})">次のフェーズへ進める（ホスト）</button>`;
+ return h;
+}
+function ended(){
+ const rm={};S.forEach(s=>rm[s.player_id]=s.role);
+ const wolfWin=R.winner==='wolf';
+ return `<div class="card"><div class="big ${wolfWin?'red':''}">${wolfWin?'人狼陣営':'村人陣営'}の勝利</div></div>
+ <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=(r==='wolf'||r==='madman')===wolfWin;return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?RL[r][0]:''} ${t?'🏆':''}</span></div>`}).join('')}</div>
+ ${logCard()}<button onclick="leave()">ホームに戻る</button>
+ ${R.host===U.id?`<button class="sec" onclick="if(confirm('このルームのデータを削除します'))rpc('delete_room',{p_room:R.id}).then(leave)">ルームのデータを削除（ホスト）</button>`:''}`;
+}
+// ===== 操作 =====
+async function doVote(id,key){try{await rpc('submit_vote',{p_room:R.id,p_target:id});DONE=key}catch(e){if(e.already)DONE=key}SIG='';refresh()}
+async function doAct(id,key){try{await rpc('submit_action',{p_room:R.id,p_target:id});DONE=key}catch(e){if(e.already)DONE=key}SIG='';refresh()}
+function kick(id){rpc('kick_player',{p_player:id}).then(()=>refresh()).catch(()=>{})}
+function saveSet(){
+ const v=i=>+document.getElementById('s'+i).value;
+ rpc('set_room',{p_room:R.id,p_max:v(0),p_disc:v(1),p_vote:v(2),p_night:v(3)}).then(()=>refresh()).catch(()=>refresh());
+}
+function share(){
+ const url=location.href.split('?')[0].split('#')[0]+'?code='+R.code;
+ if(navigator.share)navigator.share({title:'オンライン人狼',text:'ルーム番号 '+R.code,url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('招待URLをコピーしました'));
+ else prompt('招待URL',url);
+}
+function tickUI(){
+ const t=document.getElementById('tm');
+ if(!R||!t||!R.phase_end)return;
+ const s=Math.max(0,Math.round((new Date(R.phase_end)-Date.now())/1000));
+ t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ if(s<=0&&Date.now()-lastTick>2500){lastTick=Date.now();sb.rpc('tick',{p_room:R.id}).then(()=>refresh())}
+}
+</script></body></html>
