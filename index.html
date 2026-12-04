@@ -27,6 +27,70 @@ input[type=range]{width:100%}
 .av img{width:100%;height:100%;object-fit:cover}
 .log{font-size:14px;line-height:1.7}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:9}
+
+/* ===== 演出 ===== */
+.ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.86);color:#fff;text-align:center;overflow:hidden;animation:fi .25s both}
+.ov.out{animation:fo .25s both!important}
+@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}
+.skp{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.45}
+.t1{font-size:36px;font-weight:900;letter-spacing:.08em}.t2{font-size:15px;opacity:.85;margin-top:8px}
+.bn .t1{animation:slam .5s cubic-bezier(.2,1.5,.4,1) both}.bn .t2{animation:fi .4s .35s both}
+@keyframes slam{from{transform:scale(3);opacity:0}}
+.bn.vote{background:rgba(35,28,120,.94)}.bn.night{background:#0d0f24}.bn.peace{background:rgba(15,80,60,.94)}.bn.tie{background:rgba(130,80,0,.94)}.bn.start{background:rgba(91,75,219,.96)}.bn.day{background:rgba(235,150,20,.96)}.bn.endv{background:rgba(0,0,0,.92)}
+.ic{font-size:72px;animation:slam .5s both}
+.bn.dawn{background:linear-gradient(180deg,#0d0f24,#2b2f6b 45%,#f59e0b);background-size:100% 300%;animation:sunr 1.9s ease-out both}
+@keyframes sunr{from{background-position:0 0}to{background-position:0 100%}}
+.sun{font-size:84px;animation:rise2 1.6s ease-out both}@keyframes rise2{from{transform:translateY(120px);opacity:0}}
+.stg{position:relative;width:200px;height:200px}
+.tile{position:absolute;inset:0;border-radius:26px;background:#5b4bdb center/cover;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:900;box-shadow:0 0 60px rgba(255,255,255,.25)}
+.nm{margin-top:22px;font-size:26px;font-weight:800}
+.shk{display:flex;flex-direction:column;align-items:center}
+.stp{position:absolute;top:68%;font-size:54px;font-weight:900;color:#ff3b3b;border:6px solid #ff3b3b;padding:2px 18px;border-radius:10px;letter-spacing:.2em;transform:rotate(-12deg)}
+.vig,.vig2,.wf,.rf{position:absolute;inset:0;pointer-events:none}
+.vig{box-shadow:inset 0 0 140px 50px rgba(190,0,0,.8)}.vig2{box-shadow:inset 0 0 140px 40px rgba(120,0,0,.6)}
+.wf{background:#fff}.rf{background:#c00}
+.sus{position:absolute;top:42%}
+.gun{position:absolute;right:-118px;top:84px;width:116px;height:62px}.gun i{display:block;position:absolute}
+.br{left:0;top:0;width:104px;height:22px;background:#33333a;border:2px solid #aaa;border-radius:6px 12px 12px 6px}
+.gr{right:14px;top:18px;width:26px;height:44px;background:#44444d;border:2px solid #aaa;border-radius:5px;transform:rotate(-14deg)}
+.fl{position:absolute;left:150px;top:44px;width:100px;height:100px;border-radius:50%;background:radial-gradient(#fff,#ffd34d 40%,rgba(255,120,0,0) 70%)}
+.hole{position:absolute;right:34px;top:80px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#000 40%,#600 70%,transparent 72%)}
+.exec .vig{animation:vg 5.2s both}.exec .sus{animation:sus 5.2s both}.exec .shk{animation:shk 5.2s both}.exec .ext{animation:ext 5.2s both}
+.exec .gun{animation:gun 5.2s both}.exec .fl{animation:fl 5.2s both}.exec .hole{animation:hole 5.2s both}.exec .wf{animation:wf 5.2s both}.exec .nm{animation:nmx 5.2s both}.exec .stp{animation:stp 5.2s both}
+@keyframes vg{0%{opacity:0}4%{opacity:1}9%{opacity:.25}14%{opacity:1}19%{opacity:.25}24%{opacity:.9}28%,100%{opacity:0}}
+@keyframes sus{0%{opacity:0}4%,24%{opacity:1}27%,100%{opacity:0}}
+@keyframes shk{0%,51%{transform:none}53%{transform:translate(8px,-5px)}56%{transform:translate(-6px,4px)}59%{transform:translate(3px,-2px)}62%,100%{transform:none}}
+@keyframes ext{0%,26%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:none}52%{transform:none}55%{transform:translateX(-28px) rotate(-9deg)}60%,66%{transform:translateX(-10px) rotate(-3deg)}82%,100%{transform:translateY(320px) rotate(-35deg);opacity:0;filter:grayscale(1)}}
+@keyframes gun{0%,36%{opacity:0;transform:translateX(160px)}42%{opacity:1;transform:none}52%{transform:none}54%{transform:translateX(18px)}58%,70%{opacity:1;transform:none}80%,100%{opacity:0}}
+@keyframes fl{0%,51%{opacity:0;transform:scale(.2)}53%{opacity:1;transform:scale(1.2)}60%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes hole{0%,52%{opacity:0}53%,100%{opacity:1}}
+@keyframes wf{0%,51%{opacity:0}52%{opacity:.9}58%,100%{opacity:0}}
+@keyframes nmx{0%,28%{opacity:0}38%,80%{opacity:1}90%,100%{opacity:0}}
+@keyframes stp{0%,64%{opacity:0;transform:rotate(-12deg) scale(3)}70%,100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+.slash .vig2{animation:v2 3.8s both}.slash .shk{animation:sk2 3.8s both}.slash .ha{animation:ha 3.8s both;clip-path:polygon(0 0,100% 0,0 100%)}.slash .hb{animation:hb 3.8s both;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.slash .rf{animation:rf 3.8s both}.slash .nm{animation:nms 3.8s both}.slash .stp{animation:sts 3.8s both}
+.cutw{position:absolute;left:-60px;top:96px;width:320px;height:8px;transform:rotate(-45deg)}
+.cut{display:block;width:100%;height:100%;border-radius:4px;background:linear-gradient(90deg,transparent,#fff 20%,#fff 80%,transparent);box-shadow:0 0 18px 6px rgba(255,60,60,.9);transform-origin:100% 50%;animation:cut 3.8s both}
+@keyframes v2{0%{opacity:0}10%,24%{opacity:1}30%,100%{opacity:.4}}
+@keyframes sk2{0%,24%{transform:none}26%{transform:translate(-10px,6px)}30%{transform:translate(8px,-5px)}34%{transform:translate(-4px,2px)}38%,100%{transform:none}}
+@keyframes ha{0%{opacity:0}6%,27%{opacity:1;transform:none}30%{transform:translate(-14px,-14px) rotate(-3deg)}40%{transform:translate(-22px,-18px) rotate(-5deg)}70%,100%{transform:translate(-90px,380px) rotate(-40deg);opacity:0}}
+@keyframes hb{0%{opacity:0}6%,27%{opacity:1;transform:none}30%{transform:translate(14px,14px) rotate(3deg)}40%{transform:translate(22px,18px) rotate(5deg)}70%,100%{transform:translate(100px,400px) rotate(40deg);opacity:0}}
+@keyframes cut{0%,23%{opacity:0;transform:scaleX(0)}25%{opacity:1;transform:scaleX(1)}38%,100%{opacity:0;transform:scaleX(1.05)}}
+@keyframes rf{0%,24%{opacity:0}26%{opacity:.65}40%,100%{opacity:0}}
+@keyframes nms{0%,6%{opacity:0}12%,70%{opacity:1}85%,100%{opacity:0}}
+@keyframes sts{0%,48%{opacity:0;transform:rotate(-12deg) scale(3)}54%,100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+.win.v{background:radial-gradient(circle at 50% 35%,#ffe58a,#f5a623 40%,#3a2a8a)}
+.win.w{background:radial-gradient(circle at 50% 35%,#7a0d0d,#14040a 70%)}
+.em{font-size:90px;animation:bnc 1s infinite}@keyframes bnc{50%{transform:translateY(-14px) scale(1.1)}}
+.wt{font-size:20px;font-weight:800;animation:slam .6s .2s both}
+.wb{font-size:64px;font-weight:900;color:transparent;background:linear-gradient(90deg,#fff,#ffd34d,#fff,#ffd34d) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:slam .7s .5s both,shim 1.6s linear infinite}
+@keyframes shim{to{background-position:200% 0}}
+.cf{position:absolute;top:-20px;width:10px;height:16px;animation:cfall linear infinite both}@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
+.claw{position:absolute;left:-10%;width:130%;height:10px;background:#d00;box-shadow:0 0 20px #f00;transform:rotate(-28deg) scaleX(0);transform-origin:0 50%;animation:claw .45s both}
+@keyframes claw{to{transform:rotate(-28deg) scaleX(1)}}
+.wl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:22px;max-width:330px}
+.pop{position:fixed;left:50%;top:40%;z-index:40;padding:14px 26px;border-radius:99px;background:var(--ac);color:#fff;font-weight:800;font-size:20px;pointer-events:none;animation:popk .9s both}
+@keyframes popk{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}40%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -35,9 +99,71 @@ const $=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const RL={citizen:['市民','特殊能力なし。議論と投票で人狼を探す。'],wolf:['人狼','夜に1人を襲撃する。'],seer:['占い師','夜に1人を占い、人狼かどうかを知る。'],knight:['騎士','夜に1人を護衛する（自分以外・連続護衛不可）。'],medium:['霊媒師','前日の処刑者が人狼だったかを知る。'],madman:['狂人','人間扱いだが人狼陣営の勝利を目指す。']};
-const ERR={'room not found':'ルームが見つかりません','game already started':'ゲームはすでに始まっています','room full':'満員です','bad target':'その相手は選べません','already voted':'投票済みです','already acted':'行動済みです','no consecutive guard':'連続護衛はできません','need at least 5 players':'5人以上必要です','too few seats':'人数が参加者数より少なくできません'};
+const ERR={'room not found':'ルームが見つかりません','game already started':'ゲームはすでに始まっています','room full':'満員です','bad target':'その相手は選べません','already voted':'投票済みです','already acted':'行動済みです','no consecutive guard':'連続護衛はできません','need at least 5 players':'5人以上必要です','too few seats':'人数が参加者数より少なくできません','paused':'一時停止中です'};
+let GM=false,A=[],V=[],ASGM=false;
 let U,R=null,P=[],M=null,E=[],N=[],S=[],ROLE,CH=null,SIG='',busy=false,DONE='',lastTick=0;
 let NM=ls('nm')||'',PH=ls('ph')||'',CD=new URLSearchParams(location.search).get('code')||'',MX=7;
+
+// ===== 演出 =====
+let SND=ls('snd')!=='0',AC=null,SEEN=null,Q=[],RUN=false,PID=0;
+function toggleSnd(){SND=!SND;ls('snd',SND?'1':'0');ctx();render()}
+function ctx(){if(!SND)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tn(f,d,t0,type,v,f2){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+function nz(d,t0,v,f1,f2){const a=ctx();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+(t0||0);s.buffer=b;fl.type='bandpass';fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t)}
+const SFX={
+ roll:()=>{for(let i=0;i<10;i++)tn(90,.12,i*.12,'triangle',.3)},
+ beat:()=>{[0,.25,.9,1.15].forEach(t=>tn(70,.15,t,'sine',.5))},
+ shot:()=>{nz(.35,0,.9,3000,200);tn(140,.3,0,'square',.3,40)},
+ slash:()=>{nz(.28,0,.7,6000,900);tn(900,.2,.02,'sawtooth',.08,200)},
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,.45,i*.14,'triangle',.25))},
+ lose:()=>{[330,277,220,165].forEach((f,i)=>tn(f,.5,i*.2,'sawtooth',.15))},
+ ok:()=>tn(880,.12,0,'sine',.15,1320)};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function later(ms,fn){const id=PID;setTimeout(()=>{if(id===PID)fn()},ms)}
+function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.body.appendChild(e);SFX.ok();vib(30);setTimeout(()=>e.remove(),950)}
+function tl(p,cls,inner){const ph=p&&p.photo;return `<div class="tile ${cls}" style="${ph?`background-image:url(${p.photo})`:''}">${ph?'':esc(p&&p.name?[...p.name][0]:'?')}${inner||''}</div>`}
+function scanEvents(){
+ if(SEEN===null){SEEN=E.length?E[E.length-1].id:0;return}
+ const nw=E.filter(e=>e.id>SEEN);if(!nw.length)return;SEEN=nw[nw.length-1].id;
+ const byName=n=>P.find(x=>x.name===n)||{name:n};
+ let night=false,win=false;
+ for(const e of nw){const b=e.body;let m;
+  if(b.startsWith('ゲーム開始'))Q.push({t:'banner',cls:'start',txt:'ゲーム開始！',sub:'役職を確認して議論スタート'});
+  else if(b==='投票の時間です')Q.push({t:'banner',cls:'vote',txt:'投票スタート',sub:'処刑したい人を選ぼう',dur:1300});
+  else if(m=b.match(/^(.+)が処刑されました$/)){Q.push({t:'endvote'},{t:'exec',p:byName(m[1])});night=true}
+  else if(b==='同票のため再投票です')Q.push({t:'endvote'},{t:'banner',cls:'tie',txt:'同票！',sub:'再投票です'});
+  else if(b==='処刑者は決まりませんでした'){Q.push({t:'endvote'},{t:'banner',cls:'peace',txt:'処刑なし',sub:'誰も処刑されませんでした'});night=true}
+  else if(m=b.match(/^(.+)が襲撃され、死亡しました$/))Q.push({t:'dawn'},{t:'slash',p:byName(m[1])});
+  else if(b==='昨夜は誰も死亡しませんでした')Q.push({t:'dawn'},{t:'banner',cls:'peace',txt:'平和な朝',sub:'昨夜は誰も死亡しませんでした'});
+  else if(m=b.match(/^(\d+)日目の昼です$/))Q.push({t:'banner',cls:'day',txt:'☀ '+m[1]+'日目',sub:'議論スタート',dur:1200});
+  else if(b.endsWith('の勝利')){Q.push({t:'win',w:b.startsWith('人狼')?'wolf':'village'});win=true}
+ }
+ if(night&&!win&&R.status==='night')Q.push({t:'banner',cls:'night',txt:'🌙 夜になりました',sub:'それぞれ行動してください',dur:1500});
+ runQ();
+}
+async function runQ(){if(RUN)return;RUN=true;while(Q.length){const a=Q.shift();try{await playAnim(a)}catch(e){}}RUN=false}
+function playAnim(a){return new Promise(res=>{
+ PID++;const el=document.createElement('div'),p=a.p,nm=p?esc(p.name):'';let dur=1500,h='';
+ if(a.t==='banner'){el.className='ov bn '+a.cls;h=`<div class="t1">${a.txt}</div><div class="t2">${a.sub||''}</div>`;dur=a.dur||1500}
+ else if(a.t==='endvote'){el.className='ov bn endv';h='<div class="ic">🗳️</div><div class="t1">投票終了</div><div class="t2">結果は…</div>';SFX.roll()}
+ else if(a.t==='dawn'){el.className='ov bn dawn';h='<div class="sun">🌅</div><div class="t1">夜が明ける</div><div class="t2">全員の行動が終わりました</div>';dur=1900}
+ else if(a.t==='exec'){el.className='ov exec';dur=5300;
+  h=`<div class="vig"></div><div class="sus t1">処刑されるのは…</div><div class="shk"><div class="stg">${tl(p,'ext','<i class="hole"></i>')}<div class="gun"><i class="br"></i><i class="gr"></i></div><div class="fl"></div></div><div class="nm">${nm}</div></div><div class="wf"></div><div class="stp">処刑</div>`;
+  SFX.beat();later(2650,()=>{SFX.shot();vib([60,40,120])})}
+ else if(a.t==='slash'){el.className='ov slash';dur=3900;
+  h=`<div class="vig2"></div><div class="shk"><div class="stg">${tl(p,'ha')}${tl(p,'hb')}<i class="cutw"><i class="cut"></i></i></div><div class="nm">${nm}</div></div><div class="rf"></div><div class="stp">襲撃</div>`;
+  later(900,()=>{SFX.slash();vib([40,30,100])})}
+ else if(a.t==='win'){const w=a.w,wolf=w==='wolf';dur=6200;
+  const wl=P.filter(x=>{const r=(S.find(s=>s.player_id===x.id)||{}).role;return r&&((r==='wolf'||r==='madman')===wolf)});
+  let cf='';if(!wolf)for(let i=0;i<40;i++)cf+=`<i class="cf" style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},90%,60%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*2}s"></i>`;
+  const claws=wolf?[22,38,54].map((t,i)=>`<i class="claw" style="top:${t}%;animation-delay:${.1+i*.15}s"></i>`).join(''):'';
+  el.className='ov win '+(wolf?'w':'v');
+  h=`${cf}${claws}<div class="em">${wolf?'🐺':'🎉'}</div><div class="wt">${wolf?'人狼陣営':'村人陣営'}</div><div class="wb">勝利！</div><div class="wl">${wl.map(x=>`<span class="chip">${av(x)}${esc(x.name)}</span>`).join('')}</div>`;
+  wolf?SFX.lose():SFX.win();vib([100,60,100,60,200])}
+ el.innerHTML=h+'<div class="skp">タップでスキップ</div>';document.body.appendChild(el);
+ let fin=false;const done=()=>{if(fin)return;fin=true;PID++;el.classList.add('out');setTimeout(()=>{el.remove();res()},250)};
+ el.onclick=done;setTimeout(done,dur);
+})}
 
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const m=Object.keys(ERR).find(k=>error.message.includes(k));toast(m?ERR[m]:error.message);if(error.message.includes('already')){error.already=true}throw error}return data}
@@ -64,7 +190,7 @@ function home(){
  <input id="nm" type="text" maxlength="12" placeholder="ニックネーム" value="${esc(NM)}" oninput="NM=this.value;ls('nm',NM)"></div><p class="sub">写真は任意です</p></div>
  <div class="card"><h2>ルームを作る</h2><div class="row"><span>人数</span><b id="mx">${MX}人</b></div>
  <input type="range" min="5" max="15" value="${MX}" oninput="MX=+this.value;document.getElementById('mx').textContent=MX+'人'">
- <button onclick="create()">ルーム作成</button></div>
+ <label class="row"><span>GMに専念する<br><span class="sub">プレイヤーとして参加せず進行を管理</span></span><input type="checkbox" ${ASGM?'checked':''} onchange="ASGM=this.checked" style="width:24px;height:24px"></label><button onclick="create()">ルーム作成</button></div>
  <div class="card"><h2>ルームに参加</h2><input id="cd" type="text" placeholder="ルーム番号（6文字）" value="${esc(CD)}" oninput="CD=this.value"><button onclick="join()">参加</button></div>`;
 }
 function pickPhoto(el){
@@ -76,8 +202,8 @@ function pickPhoto(el){
 }
 function needName(){if(!NM.trim()){toast('ニックネームを入力してください');return true}}
 async function create(){
- if(needName())return;
- try{const code=await rpc('create_room',{p_name:NM.trim(),p_max:MX,p_photo:PH||null});
+ if(!ASGM&&needName())return;
+ try{const code=await rpc('create_room',{p_name:NM.trim()||'GM',p_max:MX,p_photo:PH||null,p_gm:ASGM});
   const {data}=await sb.from('rooms').select('id').eq('code',code).single();await enter(data.id)}catch(e){}
 }
 async function join(){
@@ -85,11 +211,11 @@ async function join(){
  try{const id=await rpc('join_room',{p_code:CD,p_name:NM.trim(),p_photo:PH||null});await enter(id)}catch(e){}
 }
 async function enter(id){
- R={id};SIG='';DONE='';
+ R={id};SIG='';DONE='';SEEN=null;Q=[];
  if(!(await refresh(true))){R=null;ls('room',null);return false}
  ls('room',id);sub();return true;
 }
-function leave(){if(CH)sb.removeChannel(CH);CH=null;R=null;SIG='';ls('room',null);home()}
+function leave(){if(CH)sb.removeChannel(CH);CH=null;R=null;SIG='';SEEN=null;Q=[];ls('room',null);home()}
 function sub(){
  if(CH)sb.removeChannel(CH);
  CH=sb.channel('room-'+R.id);
@@ -103,11 +229,14 @@ async function refresh(first){
  try{
   const id=R.id,q=t=>sb.from(t).select('*').eq(t==='rooms'?'id':'room_id',id);
   const [a,b,c,d,e]=await Promise.all([q('rooms').single(),q('players'),q('events').order('id'),q('notes').order('id'),q('secrets')]);
-  const pl=(b.data||[]).sort((x,y)=>x.id<y.id?-1:1),m=pl.find(x=>x.user_id===U.id);
-  if(a.error||!a.data||!m){if(!first){toast('ルームから外れました');leave()}return false}
-  R=a.data;P=pl;M=m;E=c.data||[];N=d.data||[];S=e.data||[];
-  ROLE=(S.find(x=>x.player_id===M.id)||{}).role;
-  const sig=JSON.stringify([R,P.map(p=>[p.id,p.name,p.alive,!!p.photo]),E.length,N.length,S.length,DONE]);
+  const pl=(b.data||[]).sort((x,y)=>x.id<y.id?-1:1),m=pl.find(x=>x.user_id===U.id),isGM=!!(a.data&&a.data.gm===U.id);
+  if(a.error||!a.data||(!m&&!isGM)){if(!first){toast('ルームから外れました');leave()}return false}
+  GM=isGM;
+  if(GM){const [x,y]=await Promise.all([q('actions'),q('votes')]);A=x.data||[];V=y.data||[]}else{A=[];V=[]}
+  R=a.data;P=pl;M=m||null;E=c.data||[];N=d.data||[];S=e.data||[];
+  ROLE=M?(S.find(x=>x.player_id===M.id)||{}).role:undefined;
+  scanEvents();
+  const sig=JSON.stringify([R,P.map(p=>[p.id,p.name,p.alive,!!p.photo]),E.length,N.length,S.length,A.length,V.length,DONE]);
   if(sig!==SIG){SIG=sig;render()}
   return true;
  }finally{busy=false}
@@ -116,14 +245,14 @@ async function refresh(first){
 const stat=()=>({lobby:'待機中',day:R.day+'日目 昼',vote:R.day+'日目 投票',night:R.day+'日目 夜',ended:'終了'}[R.status]);
 function render(){
  document.body.className=R.status==='night'?'night':'';
- let h=`<div class="bar"><span>ルーム <b>${R.code}</b></span><span>${stat()}</span></div>`;
- if(ROLE){const r=RL[ROLE];h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div class="big" style="font-size:24px">${r[0]}</div><div class="sub">${r[1]}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
+ let h=`<div class="bar"><span>ルーム <b>${R.code}</b></span><span>${stat()} <a onclick="toggleSnd()" style="margin-left:8px;font-size:18px">${SND?'🔊':'🔇'}</a></span></div>`;
+ if(ROLE&&!GM){const r=RL[ROLE];h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div class="big" style="font-size:24px">${r[0]}</div><div class="sub">${r[1]}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
  h+=R.status==='lobby'?lobby():R.status==='ended'?ended():play();
  $.innerHTML=h;tickUI();
 }
 function lobby(){
  const host=R.host===U.id;
- return `<div class="card"><h2>参加者 ${P.length}/${R.max_players}</h2>${P.map(p=>`<div class="row"><span>${av(p)}${esc(p.name)}${p.user_id===R.host?' 👑':''}</span>${host&&p.user_id!==U.id?`<button class="sec" style="width:auto;padding:6px 12px;margin:0" onclick="kick('${p.id}')">退出させる</button>`:''}</div>`).join('')}</div>
+ return `${GM?'<div class="card"><b>あなたはGMです</b><div class="sub">プレイヤーには参加せず、進行を管理します</div></div>':''}<div class="card"><h2>参加者 ${P.length}/${R.max_players}</h2>${P.map(p=>`<div class="row"><span>${av(p)}${esc(p.name)}${p.user_id===R.host?' 👑':''}</span>${host&&p.user_id!==U.id?`<button class="sec" style="width:auto;padding:6px 12px;margin:0" onclick="kick('${p.id}')">退出させる</button>`:''}</div>`).join('')}</div>
  <div class="card"><div class="sub">ルーム番号</div><div class="big">${R.code}</div><button class="sec" onclick="share()">招待URLを共有・コピー</button></div>
  ${host?`<div class="card"><h2>設定</h2>
  <div class="row"><span>最大人数</span><input id="s0" type="number" min="5" max="15" value="${R.max_players}" onchange="saveSet()" style="width:90px"></div>
@@ -138,34 +267,52 @@ function lobby(){
 const chips=()=>'<p>'+P.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
 const logCard=()=>`<div class="card"><h2>進行</h2><div class="log">${E.slice().reverse().slice(0,30).map(e=>esc(e.body)).join('<br>')}</div></div>`;
 function play(){
+ if(GM)return gmPlay();
  const al=P.filter(p=>p.alive),key=R.status+R.day+'-'+R.revote;
  let h=`<div class="card"><div class="big" id="tm"></div>${chips()}</div>`;
  const btns=(list,fn)=>list.map(p=>`<button class="opt" onclick="${fn}('${p.id}','${key}')">${av(p)}${esc(p.name)}</button>`).join('');
- if(R.status==='vote'){
+ if(R.status==='vote'&&!R.paused){
   h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。見守りましょう。</p>':DONE===key?'<p>✅ 投票しました。他の人を待っています…</p>'
    :`<h2>処刑したい人を選ぶ${R.revote?'（再投票）':''}</h2>`+btns(al.filter(p=>p.id!==M.id&&(!R.cands||R.cands.includes(p.id))),'doVote'))+'</div>';
  }
- if(R.status==='night'){
+ if(R.status==='night'&&!R.paused){
   const act={wolf:'襲撃する相手',seer:'占う相手',knight:'護衛する相手'}[ROLE];
   h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。</p>':!act?'<p>夜です。朝を待ちましょう…</p>':DONE===key?'<p>✅ 行動しました。朝を待ちましょう…</p>'
    :`<h2>${act}を選ぶ</h2>`+btns(al.filter(p=>p.id!==M.id),'doAct'))+'</div>';
  }
  h+=logCard();
  if(R.host===U.id&&R.status==='day'&&R.day===1&&P.some(p=>p.is_bot))h+=`<div class="card"><div class="sub">🧪 テスト：自分の役職を変える</div>${Object.keys(RL).map(k=>`<button class="sec" onclick="rpc('debug_set_role',{p_room:R.id,p_role:'${k}'}).then(()=>{SIG='';refresh()}).catch(()=>{})">${RL[k][0]}</button>`).join('')}</div>`;
- if(R.host===U.id)h+=`<button class="sec" onclick="rpc('skip_phase',{p_room:R.id}).then(refresh).catch(()=>{})">次のフェーズへ進める（ホスト）</button>`;
+ if(R.host===U.id)h+=`<button class="sec" onclick="rpc('${R.paused?'resume_game':'pause_game'}',{p_room:R.id}).then(()=>refresh()).catch(()=>{})">${R.paused?'▶ 再開（ホスト）':'⏸ 一時停止（ホスト）'}</button><button class="sec" onclick="rpc('skip_phase',{p_room:R.id}).then(refresh).catch(()=>{})">次のフェーズへ進める（ホスト）</button>`;
+ return h;
+}
+function gmPlay(){
+ const nm=id=>{const p=P.find(x=>x.id===id);return p?esc(p.name):'?'};
+ const rn={};S.forEach(x=>rn[x.player_id]=x.role);
+ const none='<span class="sub">まだありません</span>';
+ let h=`<div class="card"><div class="sub">あなたはGMです</div><div class="big" id="tm"></div></div>`;
+ h+=`<div class="card"><h2>全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rn[p.id]?RL[rn[p.id]][0]:''}</span></div>`).join('')}</div>`;
+ if(R.status==='vote'){const vs=V.filter(v=>v.day===R.day&&v.round===R.revote);
+  h+=`<div class="card"><h2>投票状況 ${vs.length}/${P.filter(p=>p.alive).length}</h2>${vs.map(v=>`<div>${nm(v.voter)} → ${nm(v.target)}</div>`).join('')||none}</div>`}
+ if(R.status==='night'){const as=A.filter(a=>a.day===R.day);
+  h+=`<div class="card"><h2>夜の行動</h2>${as.map(a=>`<div>${nm(a.player_id)}（${{attack:'襲撃',divine:'占い',guard:'護衛'}[a.kind]}）→ ${nm(a.target)}</div>`).join('')||none}</div>`}
+ if(N.length)h+=`<div class="card"><h2>各プレイヤーへの通知</h2>${N.map(n=>`<div class="sub">${nm(n.player_id)}：${esc(n.body)}</div>`).join('')}</div>`;
+ h+=logCard();
+ h+=`<button onclick="rpc('${R.paused?'resume_game':'pause_game'}',{p_room:R.id}).then(()=>refresh()).catch(()=>{})">${R.paused?'▶ 再開':'⏸ 一時停止'}</button>
+ <button class="sec" onclick="rpc('skip_phase',{p_room:R.id}).then(refresh).catch(()=>{})">次のフェーズへ進める</button>
+ <button class="sec" onclick="if(confirm('ゲームを終了します'))rpc('end_game',{p_room:R.id}).then(()=>refresh()).catch(()=>{})">ゲームを終了</button>`;
  return h;
 }
 function ended(){
  const rm={};S.forEach(s=>rm[s.player_id]=s.role);
  const wolfWin=R.winner==='wolf';
- return `<div class="card"><div class="big ${wolfWin?'red':''}">${wolfWin?'人狼陣営':'村人陣営'}の勝利</div></div>
- <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=(r==='wolf'||r==='madman')===wolfWin;return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?RL[r][0]:''} ${t?'🏆':''}</span></div>`}).join('')}</div>
+ return `<div class="card"><div class="big ${wolfWin?'red':''}">${R.winner==='none'?'ゲーム終了（中断）':wolfWin?'人狼陣営の勝利':'村人陣営の勝利'}</div></div>
+ <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=R.winner!=='none'&&(r==='wolf'||r==='madman')===wolfWin;return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?RL[r][0]:''} ${t?'🏆':''}</span></div>`}).join('')}</div>
  ${logCard()}<button onclick="leave()">ホームに戻る</button>
  ${R.host===U.id?`<button class="sec" onclick="if(confirm('このルームのデータを削除します'))rpc('delete_room',{p_room:R.id}).then(leave)">ルームのデータを削除（ホスト）</button>`:''}`;
 }
 // ===== 操作 =====
-async function doVote(id,key){try{await rpc('submit_vote',{p_room:R.id,p_target:id});DONE=key}catch(e){if(e.already)DONE=key}SIG='';refresh()}
-async function doAct(id,key){try{await rpc('submit_action',{p_room:R.id,p_target:id});DONE=key}catch(e){if(e.already)DONE=key}SIG='';refresh()}
+async function doVote(id,key){try{await rpc('submit_vote',{p_room:R.id,p_target:id});DONE=key;pop('✔ 投票しました')}catch(e){if(e.already)DONE=key}SIG='';refresh()}
+async function doAct(id,key){try{await rpc('submit_action',{p_room:R.id,p_target:id});DONE=key;pop('✔ 行動を決定')}catch(e){if(e.already)DONE=key}SIG='';refresh()}
 function kick(id){rpc('kick_player',{p_player:id}).then(()=>refresh()).catch(()=>{})}
 function saveSet(){
  const v=i=>+document.getElementById('s'+i).value;
@@ -180,6 +327,7 @@ function share(){
 function tickUI(){
  const t=document.getElementById('tm');
  if(!R||!t||!R.phase_end)return;
+ if(R.paused){t.textContent='⏸ 一時停止中';return}
  const s=Math.max(0,Math.round((new Date(R.phase_end)-Date.now())/1000));
  t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  if(s<=0&&Date.now()-lastTick>2500){lastTick=Date.now();sb.rpc('tick',{p_room:R.id}).then(()=>refresh())}
