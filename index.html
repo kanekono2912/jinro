@@ -48,22 +48,27 @@ input[type=range]{width:100%}
 .stp{position:absolute;top:68%;font-size:54px;font-weight:900;color:#ff3b3b;border:6px solid #ff3b3b;padding:2px 18px;border-radius:10px;letter-spacing:.2em;transform:rotate(-12deg)}
 .vig,.vig2,.wf,.rf{position:absolute;inset:0;pointer-events:none}
 .vig{box-shadow:inset 0 0 140px 50px rgba(150,0,0,.42)}.vig2{box-shadow:inset 0 0 140px 40px rgba(110,0,0,.32)}
-.wf{background:#8a9099}.rf{background:#7a0000}
+.wf{background:#9a7a50}.rf{background:#7a0000}
 .sus{position:absolute;top:42%}
-.gun{position:absolute;right:-118px;top:84px;width:116px;height:62px}.gun i{display:block;position:absolute}
-.br{left:0;top:0;width:104px;height:22px;background:#33333a;border:2px solid #aaa;border-radius:6px 12px 12px 6px}
-.gr{right:14px;top:18px;width:26px;height:44px;background:#44444d;border:2px solid #aaa;border-radius:5px;transform:rotate(-14deg)}
-.fl{position:absolute;left:150px;top:44px;width:100px;height:100px;border-radius:50%;background:radial-gradient(#ffe2a0,#ff9f2e 40%,rgba(255,120,0,0) 70%)}
-.hole{position:absolute;right:34px;top:80px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#000 40%,#600 70%,transparent 72%)}
 .exec .vig{animation:vg 5.2s both}.exec .sus{animation:sus 5.2s both}.exec .shk{animation:shk 5.2s both}.exec .ext{animation:ext 5.2s both}
-.exec .gun{animation:gun 5.2s both}.exec .fl{animation:fl 5.2s both}.exec .hole{animation:hole 5.2s both}.exec .wf{animation:wf 5.2s both}.exec .nm{animation:nmx 5.2s both}.exec .stp{animation:stp 5.2s both}
+.exec .bomb{animation:bomb 5.2s both}.exec .bst{animation:bst 5.2s both}.exec .ring{animation:rng 5.2s both}.exec .soot{animation:sootk 5.2s both}
+.exec .smk{animation:smk 3.2s ease-out calc(2.7s + var(--d)) both}.exec .haze{animation:hz 3.6s ease-out 2.75s both}
+.bomb{position:absolute;left:58px;top:58px;width:84px;height:84px;z-index:3}.bomb svg{width:100%;height:100%}
+.bst{position:absolute;left:20px;top:20px;width:160px;height:160px;font-size:128px;line-height:160px;text-align:center;z-index:4}
+.ring{position:absolute;left:10px;top:10px;width:180px;height:180px;border:6px solid rgba(255,190,110,.7);border-radius:50%;z-index:3}
+.smk{position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(150,150,158,.9),rgba(110,110,118,.55) 55%,rgba(90,90,98,0) 72%);opacity:0;z-index:5}
+.haze{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(120,120,128,.65),rgba(60,60,68,.35) 60%,rgba(0,0,0,0) 85%);opacity:0;pointer-events:none}
+.soot{position:absolute;inset:0;border-radius:26px;background:radial-gradient(circle,rgba(0,0,0,.7),rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 80%);opacity:0}
+@keyframes bomb{0%,36%{opacity:0;transform:translate(190px,-420px) scale(.35) rotate(0)}40%{opacity:1}46%{transform:translate(70px,-150px) scale(.7) rotate(330deg)}52%{opacity:1;transform:translate(0,0) scale(1) rotate(640deg)}52.6%,100%{opacity:0;transform:translate(0,0) scale(1.15) rotate(640deg)}}
+@keyframes bst{0%,51%{opacity:0;transform:scale(.2)}53%{opacity:1;transform:scale(1.1)}60%{opacity:.9;transform:scale(1.3)}70%,100%{opacity:0;transform:scale(1.6)}}
+@keyframes rng{0%,51%{opacity:0;transform:scale(.2)}53%{opacity:.8}68%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes sootk{0%,52%{opacity:0}56%,100%{opacity:1}}
+@keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(2.8)}}
+@keyframes hz{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+@keyframes ext{0%,26%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:none;filter:none}52%{transform:none;filter:none}54%{transform:translateX(-16px) rotate(-6deg);filter:brightness(.5) grayscale(.5)}60%,80%{transform:translateX(-6px) rotate(-2deg);filter:brightness(.55) grayscale(.7)}100%{opacity:0;transform:translateY(40px) rotate(-8deg);filter:brightness(.4) grayscale(1)}}.exec .wf{animation:wf 5.2s both}.exec .nm{animation:nmx 5.2s both}.exec .stp{animation:stp 5.2s both}
 @keyframes vg{0%{opacity:0}4%{opacity:1}9%{opacity:.25}14%{opacity:1}19%{opacity:.25}24%{opacity:.9}28%,100%{opacity:0}}
 @keyframes sus{0%{opacity:0}4%,24%{opacity:1}27%,100%{opacity:0}}
 @keyframes shk{0%,51%{transform:none}53%{transform:translate(8px,-5px)}56%{transform:translate(-6px,4px)}59%{transform:translate(3px,-2px)}62%,100%{transform:none}}
-@keyframes ext{0%,26%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:none}52%{transform:none}55%{transform:translateX(-28px) rotate(-9deg)}60%,66%{transform:translateX(-10px) rotate(-3deg)}82%,100%{transform:translateY(320px) rotate(-35deg);opacity:0;filter:grayscale(1)}}
-@keyframes gun{0%,36%{opacity:0;transform:translateX(160px)}42%{opacity:1;transform:none}52%{transform:none}54%{transform:translateX(18px)}58%,70%{opacity:1;transform:none}80%,100%{opacity:0}}
-@keyframes fl{0%,51%{opacity:0;transform:scale(.2)}53%{opacity:.55;transform:scale(1.1)}60%,100%{opacity:0;transform:scale(1.8)}}
-@keyframes hole{0%,52%{opacity:0}53%,100%{opacity:1}}
 @keyframes wf{0%,51%{opacity:0}52%{opacity:.2}58%,100%{opacity:0}}
 @keyframes nmx{0%,28%{opacity:0}38%,80%{opacity:1}90%,100%{opacity:0}}
 @keyframes stp{0%,64%{opacity:0;transform:rotate(-12deg) scale(3)}70%,100%{opacity:1;transform:rotate(-12deg) scale(1)}}
@@ -109,6 +114,7 @@ button.opt.sel{border-color:var(--ac);background:var(--ac2)}
 .ri svg{width:100%;height:100%;display:block}img.ri{object-fit:cover}
 .tbar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:0 0 10px}.tbar i{display:block;height:100%;width:100%;background:var(--ac);transition:width 1s linear}
 #tm.red{color:var(--red)}
+.chip.tv{background:rgba(46,160,67,.18);color:#2f9e4f}.chip.tw{background:rgba(220,60,60,.18);color:#d64545}.chip.t3{background:rgba(140,90,230,.2);color:#8a5be0}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -139,6 +145,8 @@ const SFX={
  win:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,.45,i*.14,'triangle',.25))},
  lose:()=>{[330,277,220,165].forEach((f,i)=>tn(f,.5,i*.2,'sawtooth',.15))},
  ok:()=>tn(880,.12,0,'sine',.15,1320),
+ whistle:()=>tn(1500,.6,0,'sine',.07,260),
+ boom:()=>{nz(.8,0,1,900,60);tn(70,.7,0,'sine',.6,25)},
  crumble:()=>{nz(1,0,.6,900,70);tn(90,.9,0,'sawtooth',.2,30)},
  win3:()=>{[392,494,587,784,988].forEach((f,i)=>tn(f,.5,i*.12,'triangle',.22))}};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -180,9 +188,10 @@ function playAnim(a){return new Promise(res=>{
  if(a.t==='banner'){el.className='ov bn '+a.cls;h=`<div class="t1">${a.txt}</div><div class="t2">${a.sub||''}</div>`;dur=a.dur||1500}
  else if(a.t==='endvote'){el.className='ov bn endv';h='<div class="ic">🗳️</div><div class="t1">投票終了</div><div class="t2">結果は…</div>';SFX.roll()}
  else if(a.t==='dawn'){el.className='ov bn dawn';h='<div class="sun">🌅</div><div class="t1">夜が明ける</div><div class="t2">全員の行動が終わりました</div>';dur=1900}
- else if(a.t==='exec'){el.className='ov exec';dur=5300;
-  h=`<div class="vig"></div><div class="sus t1">処刑されるのは…</div><div class="shk"><div class="stg">${tl(p,'ext','<i class="hole"></i>')}<div class="gun"><i class="br"></i><i class="gr"></i></div><div class="fl"></div></div><div class="nm">${nm}</div></div><div class="wf"></div><div class="stp">処刑</div>`;
-  SFX.beat();later(2650,()=>{SFX.shot();vib([60,40,120])})}
+ else if(a.t==='exec'){el.className='ov exec';dur=6600;
+  const pf=[[24,70,-60,-150,0],[70,50,10,-170,.1],[110,70,70,-140,.05],[40,100,-80,-100,.2],[100,100,80,-110,.15],[70,80,0,-120,.25],[50,40,-30,-180,.3],[90,40,40,-190,.35]].map(([l,t,x,y,d])=>`<i class="smk" style="left:${l}px;top:${t}px;--x:${x}px;--y:${y}px;--d:${d}s"></i>`).join('');
+  h=`<div class="vig"></div><div class="sus t1">処刑されるのは…</div><div class="shk"><div class="stg">${tl(p,'ext','<i class="soot"></i>')}<div class="bomb"><svg viewBox="0 0 80 80"><circle cx="38" cy="48" r="26" fill="#25262e"/><ellipse cx="29" cy="39" rx="8" ry="5" fill="#fff" opacity=".25" transform="rotate(-30 29 39)"/><rect x="30" y="16" width="16" height="10" rx="3" fill="#6b6f80"/><path d="M42 16q6-10 14-8" stroke="#c9a24a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="8" r="4.5" fill="#ffb84d"/><circle cx="58" cy="8" r="2" fill="#fff3b0"/></svg></div><div class="ring"></div><div class="bst">💥</div>${pf}</div><div class="nm">${nm}</div></div><div class="wf"></div><div class="haze"></div><div class="stp">処刑</div>`;
+  SFX.beat();later(2000,SFX.whistle);later(2680,()=>{SFX.boom();vib([80,40,160])})}
  else if(a.t==='slash'){el.className='ov slash';dur=3900;
   h=`<div class="vig2"></div><div class="shk"><div class="stg">${tl(p,'ha')}${tl(p,'hb')}<i class="cutw"><i class="cut"></i></i></div><div class="nm">${nm}</div></div><div class="rf"></div><div class="stp">襲撃</div>`;
   later(900,()=>{SFX.slash();vib([40,30,100])})}
@@ -222,17 +231,17 @@ function warns(c){
  return m;
 }
 const REC={
-5:[{t:'基本',c:{wolf:1,seer:1,citizen:3},d:'少人数向けのシンプルな構成です。短期決戦になります。'}],
-6:[{t:'基本',c:{wolf:1,seer:1,knight:1,citizen:3},d:'占い師と騎士がいる、はじめてでも遊びやすい構成です。'}],
-7:[{t:'バランス型',c:{wolf:1,seer:1,knight:1,madman:1,citizen:3},d:'人狼1人＋狂人1人。人狼側が立ち回りやすく、勝敗が拮抗しやすい構成です。'},{t:'人狼有利（上級者向け）',c:{wolf:2,seer:1,knight:1,citizen:3},d:'人狼が2人で、村人側は推理が難しくなります。'}],
-8:[{t:'猫又入り',c:{wolf:2,seer:1,knight:1,nekomata:1,citizen:3},d:'猫又の道連れで、処刑にも襲撃にも緊張感が出ます。'},{t:'標準',c:{wolf:2,seer:1,knight:1,medium:1,citizen:3},d:'人狼2人の定番構成です。人狼がやや有利です。'}],
-9:[{t:'猫又入り',c:{wolf:2,seer:1,knight:1,medium:1,nekomata:1,citizen:3},d:'霊媒師と猫又が入り、情報戦と駆け引きが楽しめます。'},{t:'標準',c:{wolf:2,seer:1,knight:1,medium:1,citizen:4},d:'人狼2人の定番構成です。'}],
-10:[{t:'猫又入り',c:{wolf:2,seer:1,knight:1,medium:1,nekomata:1,citizen:4},d:'村人側がやや有利な、遊びやすい構成です。'},{t:'妖狐入り（にぎやか）',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,fox:1,citizen:3},d:'妖狐が加わり三つどもえになります。妖狐が勝ちやすいので注意。'}],
-11:[{t:'猫又入り',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,nekomata:1,citizen:4},d:'狂人と猫又が入り、勝敗が拮抗しやすい構成です。'},{t:'妖狐入り',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,fox:1,citizen:4},d:'三つどもえの構成です。占い師が妖狐を見つけられるかが鍵です。'}],
-12:[{t:'猫又入り',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,nekomata:1,citizen:4},d:'人狼3人。村人側は慎重な推理が必要です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:4},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
-13:[{t:'猫又入り',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,nekomata:1,citizen:5},d:'人数が多く、じっくり推理できる構成です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:4},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
-14:[{t:'猫又入り',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,nekomata:1,citizen:6},d:'人数が多く、じっくり推理できる構成です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:5},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
-15:[{t:'第3陣営2種（にぎやか）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:6},d:'大人数向け。妖狐と猫又で三つどもえになります。'},{t:'てるてる坊主入り（波乱）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,teru:1,citizen:6},d:'てるてる坊主を処刑すると、その時点でゲームが終わります。波乱含みです。'}]};
+5:[{t:'定番',c:{wolf:1,seer:1,madman:1,citizen:2},d:'少人数の定番。狂人が人狼側を助けます。短期決戦になります。'},{t:'シンプル',c:{wolf:1,seer:1,citizen:3},d:'はじめてでも分かりやすい構成です。'}],
+6:[{t:'定番',c:{wolf:1,seer:1,knight:1,citizen:3},d:'占い師と騎士がいる、遊びやすい構成です。'},{t:'狂人入り',c:{wolf:1,seer:1,knight:1,madman:1,citizen:2},d:'狂人が人狼側に加わり、村人は慎重な推理が必要です。'}],
+7:[{t:'バランス型',c:{wolf:1,seer:1,knight:1,madman:1,citizen:3},d:'人狼1人＋狂人1人。勝敗が拮抗しやすい構成です。'},{t:'人狼2人（人狼有利）',c:{wolf:2,seer:1,knight:1,citizen:3},d:'人狼が2人で、村人側は推理が難しくなります。'}],
+8:[{t:'定番',c:{wolf:2,seer:1,knight:1,citizen:4},d:'人狼2人・占い師・騎士の、一般的な8人構成です。'},{t:'猫又入り',c:{wolf:2,seer:1,knight:1,nekomata:1,citizen:3},d:'猫又の道連れで、処刑にも襲撃にも緊張感が出ます。'}],
+9:[{t:'定番（人気の配役）',c:{wolf:2,seer:1,medium:1,knight:1,madman:1,citizen:3},d:'人狼2・狂人1、占い師・霊媒師・騎士が揃う、よく遊ばれる9人構成です。'},{t:'猫又入り',c:{wolf:2,seer:1,knight:1,medium:1,nekomata:1,citizen:3},d:'猫又が入り、駆け引きが増えます。'}],
+10:[{t:'定番',c:{wolf:2,seer:1,medium:1,knight:1,citizen:5},d:'人狼2人の、一般的な10人構成です。'},{t:'妖狐入り（にぎやか）',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,fox:1,citizen:3},d:'妖狐が加わり三つどもえになります。妖狐が勝ちやすいので注意。'}],
+11:[{t:'定番',c:{wolf:2,seer:1,medium:1,knight:1,madman:1,citizen:5},d:'狂人が入った、一般的な11人構成です。'},{t:'猫又入り',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,nekomata:1,citizen:4},d:'勝敗が拮抗しやすい構成です。'}],
+12:[{t:'定番',c:{wolf:3,seer:1,medium:1,knight:1,madman:1,citizen:5},d:'人狼3人。村人側は慎重な推理が必要です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:2,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:4},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
+13:[{t:'定番（大会形式）',c:{wolf:3,seer:1,medium:1,knight:1,madman:1,citizen:6},d:'人狼3・狂人1・占い師・霊媒師・騎士、残りは市民の13人構成です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:4},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
+14:[{t:'定番',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,citizen:7},d:'人数が多く、じっくり推理できる構成です。'},{t:'第3陣営2種（にぎやか）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,nekomata:1,citizen:5},d:'妖狐と猫又が入る、波乱の多い構成です。'}],
+15:[{t:'定番',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,citizen:8},d:'大人数向け。市民が多く、じっくり推理できます。'},{t:'てるてる坊主入り（波乱）',c:{wolf:3,seer:1,knight:1,medium:1,madman:1,fox:1,teru:1,citizen:6},d:'てるてる坊主を処刑すると、その時点でゲームが終わります。波乱含みです。'}]};
 function recCard(ctx){
  const N=ctx==='lobby'&&P.length>=5?P.length:csum(CNT),l=REC[N];if(!l)return '';
  return `<div class="card"><h2>おすすめの配役（${N}人）</h2>${l.map((x,i)=>`<div style="margin:10px 0"><b>${x.t}</b><div class="sub">${Object.entries(x.c).map(([k,v])=>esc(RI(k).n)+'×'+v).join('　')}</div><div class="sub">${x.d}</div><button class="sec" onclick="applyRec(${N},${i})">この配役にする${ctx==='lobby'?'（保存で確定）':''}</button></div>`).join('')}</div>`;
@@ -262,9 +271,9 @@ function simGames(c){
  }catch(e){r=null}
  simGames.k=key;simGames.r=r;return r;
 }
-function simWarns(r){
+function simWarns(r,tot){
  if(!r||r.n<50)return [];const p=x=>Math.round(x/r.n*100),m=[];
- if(p(r.early)>=35)m.push('序盤（2日目まで）で終わりやすい配役です');
+ if(tot>=7&&p(r.early)>=35)m.push('序盤（2日目まで）で終わりやすい配役です');
  if(p(r.third)>=40)m.push('第3陣営が勝ちやすい配役です');
  else if(p(r.wolf)>=75)m.push('人狼陣営が勝ちやすい配役です');
  else if(p(r.village)>=75)m.push('村人陣営が勝ちやすい配役です');
@@ -272,17 +281,17 @@ function simWarns(r){
 }
 function rolesCard(ctx){
  if(!CNT)CNT=ctx==='home'?defCounts(MX):{...(R.role_counts||defCounts(R.max_players))};
- const keys=[...Object.keys(RL),...LIB.map(x=>x.id)],tot=csum(CNT),sm=simGames(CNT),ws=warns(CNT).concat(simWarns(sm));
+ const keys=[...Object.keys(RL),...LIB.map(x=>x.id)],tot=csum(CNT),sm=simGames(CNT),ws=warns(CNT).concat(simWarns(sm,tot));
  if(ctx==='lobby'&&tot!==P.length)ws.push(`合計(${tot}人)が参加者数(${P.length}人)と合っていません`);
  return recCard(ctx)+`<div class="card"><h2>役職の構成　合計 ${tot}人${ctx==='lobby'?`（参加 ${P.length}人）`:''}</h2>
- ${keys.map(k=>{const i=RI(k),cu=!RL[k];return `<div class="row"><span>${icon(k,36)}${esc(i.n)}${cu?` <span class="chip">${TEAM[i.team]||''}</span><a onclick="delRole('${k}')" style="margin-left:6px;color:var(--red)">✕</a>`:''}<br><span class="sub">${esc(i.d)}</span></span><span class="cnt"><button class="sec" onclick="rc('${k}',-1)">−</button><b>${CNT[k]||0}</b><button class="sec" onclick="rc('${k}',1)">＋</button></span></div>`}).join('')}
+ ${keys.map(k=>{const i=RI(k),cu=!RL[k];return `<div class="row"><span>${icon(k,36)}${esc(i.n)} ${tchip(i.team)}${cu?`<a onclick="delRole('${k}')" style="margin-left:6px;color:var(--red)">✕</a>`:''}<br><span class="sub">${esc(i.d)}</span></span><span class="cnt"><button class="sec" onclick="rc('${k}',-1)">−</button><b>${CNT[k]||0}</b><button class="sec" onclick="rc('${k}',1)">＋</button></span></div>`}).join('')}
  ${ws.map(x=>`<p class="red" style="margin:6px 0;font-size:14px">⚠ ${x}</p>`).join('')}
  ${ws.length?'<p class="sub">※注意は目安です。このままでもゲームを始められます。</p>':''}
  ${sm&&sm.n>=50?`<p class="sub">目安（全員がランダムに行動した場合の簡易シミュレーション）：村人${Math.round(sm.village/sm.n*100)}％・人狼${Math.round(sm.wolf/sm.n*100)}％・第3陣営${Math.round(sm.third/sm.n*100)}％、平均${(sm.days/sm.n).toFixed(1)}日で決着</p>`:''}
  <button class="sec" onclick="openForm()">＋ 役職を作る</button>
  ${ctx==='lobby'?`<button onclick="saveRoles()">この構成で保存</button><button class="sec" onclick="autoRoles()">参加人数に合わせて自動配分</button>`:''}</div>`;
 }
-function roleList(){if(!R.role_counts)return '';return `<div class="card"><h2>役職の構成</h2>${Object.entries(R.role_counts).map(([k,v])=>`<div class="row"><span>${icon(k,36)}${esc(RI(k).n)} <span class="chip">${TEAM[RI(k).team]||''}</span><br><span class="sub">${esc(RI(k).d)}</span></span><b>${v}</b></div>`).join('')}</div>`}
+function roleList(){if(!R.role_counts)return '';return `<div class="card"><h2>役職の構成</h2>${Object.entries(R.role_counts).map(([k,v])=>`<div class="row"><span>${icon(k,36)}${esc(RI(k).n)} ${tchip(RI(k).team)}<br><span class="sub">${esc(RI(k).d)}</span></span><b>${v}</b></div>`).join('')}</div>`}
 function rc(k,d){CNT[k]=Math.max(0,(CNT[k]||0)+d);redraw()}
 function saveRoles(){const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];rpc('set_roles',{p_room:R.id,p_counts:c}).then(()=>{CNT=null;toast('役職構成を保存しました');return refresh()}).then(()=>render()).catch(()=>{})}
 function autoRoles(){if(P.length<5)return toast('5人以上で使えます');CNT=defCounts(P.length);saveRoles()}
@@ -328,7 +337,7 @@ function decoyOn(key,al){
  const q=(w,t,l)=>`<h2 style="margin-top:14px">${t}</h2>`+l.map(p=>`<button class="opt${QA[w]===p.id?' sel':''}" onclick="QA['${w}']='${p.id}';render()">${av(p)}${esc(p.name)}</button>`).join('');
  return '<p>夜にすることはありません。</p><p class="sub">ほかの人に役職を悟られないよう、質問に答えてください。回答は誰にも見られず、ゲーム終了後も公開されません。</p>'+q('a','誰が一番怪しい？',al.filter(p=>p.id!==M.id))+q('b','誰に勝ってほしい？',al);
 }
-function allRoles(){const rm={};S.forEach(x=>rm[x.player_id]=x.role);return `<div class="card"><h2>👁 全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rm[p.id]?icon(rm[p.id],28)+esc(RI(rm[p.id]).n):''}</span></div>`).join('')}</div>`}
+function allRoles(){const rm={};S.forEach(x=>rm[x.player_id]=x.role);return `<div class="card"><h2>👁 全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rm[p.id]?icon(rm[p.id],28)+esc(RI(rm[p.id]).n)+' '+tchip(RI(rm[p.id]).team):''}</span></div>`).join('')}</div>`}
 function wolfChat(ro){
  const nm=id=>{const p=P.find(x=>x.id===id);return p?esc(p.name):'?'};
  return `<div class="card"><h2>🐺 人狼の相談</h2><div class="log" id="wlog" style="max-height:220px;overflow:auto">${WC.slice(-60).map(c=>c.sys?`<div class="sub">▶ ${esc(c.body)}</div>`:`<div><b>${nm(c.player_id)}</b>：${esc(c.body)}</div>`).join('')||'<span class="sub">まだ発言がありません</span>'}</div>
@@ -343,8 +352,8 @@ knight:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d3dcea"
 medium:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1f2a44"/><path d="M28 80V48c0-16 10-26 22-26s22 10 22 26v32l-7-6-7 6-8-6-8 6-7-6z" fill="#f4f6ff"/><circle cx="42" cy="48" r="4" fill="#33406b"/><circle cx="58" cy="48" r="4" fill="#33406b"/><ellipse cx="50" cy="60" rx="4" ry="5" fill="#33406b"/><rect x="80" y="40" width="7" height="22" rx="2" fill="#e8dcc0"/><path d="M83.5 24c-6 7-6 12 0 14 6-2 6-7 0-14z" fill="#ffb84d"/></svg>`,
 madman:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4a1426"/><path d="M24 46l5-18 9 11 12-19 12 19 9-11 5 18z" fill="#e0457b"/><circle cx="50" cy="60" r="26" fill="#f1e2d8"/><circle cx="40" cy="55" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="60" cy="55" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="40" cy="55" r="3.5" fill="none" stroke="#222" stroke-width="2"/><circle cx="60" cy="55" r="3.5" fill="none" stroke="#222" stroke-width="2"/><path d="M32 70q18 22 36 0z" fill="#222"/><path d="M40 72v6M50 73v7M60 72v6" stroke="#fff" stroke-width="3"/></svg>`,
 god:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#233a7a"/><g stroke="#ffe27a" stroke-width="3" stroke-linecap="round"><path d="M50 6v10M50 84v10M6 50h10M84 50h10M18 18l7 7M75 75l7 7M82 18l-7 7M25 75l-7 7"/></g><path d="M50 22L80 74H20z" fill="#f6e7a8"/><ellipse cx="50" cy="57" rx="15" ry="9" fill="#fff"/><circle cx="50" cy="57" r="6" fill="#3b5fd0"/><circle cx="50" cy="57" r="2.5" fill="#111"/></svg>`,
-fox:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3a1d3f"/><path d="M16 20l24 18h20l24-18 4 38c0 18-16 32-38 32S12 76 12 58z" fill="#f08a2d"/><path d="M26 30l12 10-10 3zM74 30l-12 10 10 3z" fill="#7a2a10"/><path d="M50 52l-28 16c8 14 20 22 28 22s20-8 28-22z" fill="#fff4e6"/><path d="M30 52q6-5 12 0M58 52q6-5 12 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="73" r="4" fill="#222"/><path d="M86 8c-7 8-7 14 0 17 7-3 7-9 0-17z" fill="#7fd3ff"/><path d="M12 14c-5 6-5 11 0 13 5-2 5-7 0-13z" fill="#7fd3ff"/></svg>`,
-nekomata:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a2646"/><path d="M14 90c-12-24 4-48 14-36 5 7-7 16-3 36z" fill="#5b5b6b"/><path d="M86 90c12-24-4-48-14-36-5 7 7 16 3 36z" fill="#5b5b6b"/><path d="M12 40c-3-8 3-12 6-6zM88 40c3-8-3-12-6-6z" fill="#b48cff"/><path d="M24 26l10 14h32l10-14 4 34c0 16-14 28-30 28S20 76 20 60z" fill="#7a7a8c"/><ellipse cx="38" cy="58" rx="6.5" ry="7.5" fill="#9be15d"/><ellipse cx="62" cy="58" rx="6.5" ry="7.5" fill="#9be15d"/><rect x="36.5" y="51" width="3" height="14" rx="1.5" fill="#111"/><rect x="60.5" y="51" width="3" height="14" rx="1.5" fill="#111"/><path d="M46 70h8l-4 5z" fill="#ff9aa8"/><path d="M30 72l-14-3M30 76l-14 3M70 72l14-3M70 76l14 3" stroke="#e8e8f0" stroke-width="1.6"/></svg>`,
+fox:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3b4260"/><path d="M62 98c20-2 34-18 30-40-6 10-14 14-26 14z" fill="#fff"/><path d="M70 94c10-4 16-12 18-22-5 5-10 7-18 7z" fill="#dde3f3"/><ellipse cx="48" cy="54" rx="34" ry="38" fill="#cfd6e8"/><path d="M72 46c12 12 14 32 6 46-8-6-10-26-6-46z" fill="#cfd6e8"/><path d="M24 40L18 6l24 20z" fill="#f4f6fb"/><path d="M19 12l-1-9 9 7z" fill="#4a2f6b"/><path d="M25 32l-3-15 12 11z" fill="#d9a7b8"/><path d="M74 40l6-34-24 20z" fill="#f4f6fb"/><path d="M79 12l1-9-9 7z" fill="#4a2f6b"/><path d="M73 32l3-15-12 11z" fill="#d9a7b8"/><ellipse cx="50" cy="58" rx="22" ry="24" fill="#f6e6e2"/><path d="M27 54c2-18 14-26 25-26 11 0 21 8 23 24-8-9-17-13-27-13-9 0-15 5-21 15z" fill="#e6ebf6"/><path d="M33 58q7-7 14 0q-7 5-14 0z" fill="#f2c230"/><path d="M54 58q7-7 14 0q-7 5-14 0z" fill="#f2c230"/><circle cx="40" cy="58" r="2" fill="#222"/><circle cx="61" cy="58" r="2" fill="#222"/><path d="M31 57q8-9 17-2M53 55q9-7 17 2" stroke="#3a3350" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M44 72q6 3 12 0" stroke="#b44a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M54 73l2 4 2-5z" fill="#fff"/></svg>`,
+nekomata:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3b3ad"/><path d="M78 96c16-8 20-32 8-46-3 9-1 16 3 22-4 9-12 15-22 18z" fill="#4a3a36"/><path d="M66 98c12-2 20-12 20-26-4 7-10 11-17 11z" fill="#5c4a44"/><path d="M22 52c-4-26 14-38 32-38 20 0 34 12 28 38-2 8-6 14-6 18H28c0-6-4-10-6-18z" fill="#e2c585"/><circle cx="22" cy="60" r="8" fill="#e2c585"/><circle cx="79" cy="60" r="8" fill="#e2c585"/><path d="M25 36L20 8l22 16z" fill="#9a9aa6"/><path d="M21 14l-2-7 9 5z" fill="#4a4048"/><path d="M26 30l-3-14 11 10z" fill="#e8aeb6"/><path d="M75 36l5-28-22 16z" fill="#9a9aa6"/><path d="M79 14l2-7-9 5z" fill="#4a4048"/><path d="M74 30l3-14-11 10z" fill="#e8aeb6"/><path d="M26 36q24-14 48 0" stroke="#c6b6ee" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="21" ry="22" fill="#f7e6d4"/><path d="M30 50c6-13 14-17 24-15 10 2 15 8 17 15-8-6-14-8-22-6-8 0-15 2-19 6z" fill="#e2c585"/><ellipse cx="41" cy="58" rx="5.5" ry="6" fill="#fff"/><circle cx="41" cy="58.5" r="3.6" fill="#58a8ee"/><circle cx="41" cy="58.5" r="1.7" fill="#123"/><path d="M55 59q5-5 10 0" stroke="#3a2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M45 70q5 4 10 0z" fill="#c4575f"/><circle cx="34" cy="68" r="3.2" fill="#f4a0a0" opacity=".6"/><circle cx="67" cy="68" r="3.2" fill="#f4a0a0" opacity=".6"/><path d="M26 98q6-14 24-14t24 14z" fill="#f2effa"/><path d="M32 80q18 10 36 0l-2 7q-16 8-32 0z" fill="#b8434b"/><circle cx="50" cy="90" r="4.5" fill="#e8c34a"/><circle cx="50" cy="90" r="1.2" fill="#8a6a1a"/></svg>`,
 teru:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#bfe3ff"/><circle cx="84" cy="16" r="9" fill="#ffd23f"/><path d="M50 20V6" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/><path d="M36 50q14 8 28 0l16 38H20z" fill="#fff" stroke="#9fb8d4" stroke-width="1.5"/><circle cx="50" cy="36" r="17" fill="#fff" stroke="#9fb8d4" stroke-width="1.5"/><path d="M37 51q13 8 26 0" stroke="#e86b6b" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="44" cy="35" r="2.4" fill="#333"/><circle cx="56" cy="35" r="2.4" fill="#333"/><path d="M45 42q5 4 10 0" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`};
 function icon(k,sz,c){sz=sz||40;const st=`width:${sz}px;height:${sz}px`+(c?';margin:0':'');if(ICON[k])return `<span class="ri" style="${st}">${ICON[k]}</span>`;const i=RI(k);return i.img?`<img class="ri" style="${st}" src="${i.img}">`:''}
 function pickRoleImg(el){
@@ -438,7 +447,7 @@ function lReveal(i,open){
  if(!open)return lPass(p,'役職確認',`lReveal(${i},true)`);
  const d=ldef(LG,p),mates=d.action==='attack'?LG.pl.filter(q=>q!==p&&ldef(LG,q).action==='attack').map(q=>q.name):null;
  document.body.className='';
- $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div>${d.know_all?lAll():''}<button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
+ $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)} ${tchip(d.team)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div>${d.know_all?lAll():''}<button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
 }
 const lchips=()=>'<p>'+LG.pl.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
 function lDay(){
@@ -504,7 +513,7 @@ function lNightTurn(open){
 }
 function lNext(){LG.qa=null;LG.nk++;lNightTurn(false)}
 function lQ(w,id){LG.qa[w]=id;lNightTurn(true)}
-const lAll=()=>`<div class="card"><h2>👁 全員の役職</h2>${LG.pl.map(x=>`<div class="row"><span class="${x.alive?'':'dead'}">${av(x)}${esc(x.name)}</span><span>${icon(x.role,28)}${esc(RI(x.role).n)}</span></div>`).join('')}</div>`;
+const lAll=()=>`<div class="card"><h2>👁 全員の役職</h2>${LG.pl.map(x=>`<div class="row"><span class="${x.alive?'':'dead'}">${av(x)}${esc(x.name)}</span><span>${icon(x.role,28)}${esc(RI(x.role).n)} ${tchip(RI(x.role).team)}</span></div>`).join('')}</div>`;
 function lAct(t){
  const p=lby(LG,LG.nq[LG.nk]),ak=ldef(LG,p).action;
  LG.acts.push({pid:p.id,kind:ak,target:t});if(ak==='guard')LG.curGuard[p.id]=t;
@@ -531,11 +540,12 @@ async function lEnd(q){
 function lResult(){
  document.body.className='';const w=LG.winner;
  $.innerHTML=`<h1>ゲーム終了</h1><div class="card"><div class="big ${w==='wolf'?'red':''}">${w==='third'?'第3陣営の勝利':w==='wolf'?'人狼陣営の勝利':'村人陣営の勝利'}${w==='third'?'<br><span class="sub">最後まで生き残った第3陣営が、村人・人狼より優先して勝利しました</span>':''}</div></div>
- <div class="card"><h2>全員の役職</h2>${LG.pl.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${icon(p.role,28)}${esc(RI(p.role).n)} ${LG.winners.includes(p.id)?'🏆':''}</span></div>`).join('')}</div>
+ <div class="card"><h2>全員の役職</h2>${LG.pl.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${icon(p.role,28)}${esc(RI(p.role).n)} ${tchip(RI(p.role).team)} ${LG.winners.includes(p.id)?'🏆':''}</span></div>`).join('')}</div>
  <div class="card"><h2>進行履歴</h2><div class="log">${LG.log.map(esc).join('<br>')}</div></div>
  <button onclick="lBegin()">同じ設定で再戦</button><button class="sec" onclick="lSetup()">設定に戻る</button><button class="sec" onclick="lExit()">ホームへ</button>`;
 }
 
+const tchip=t=>`<span class="chip ${({village:'tv',wolf:'tw',third:'t3'})[t]||''}">${TEAM[t]||''}</span>`;
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const m=Object.keys(ERR).find(k=>error.message.includes(k));toast(m?ERR[m]:error.message);if(error.message.includes('already')){error.already=true}throw error}return data}
 const av=p=>p.photo?`<img class="pic" src="${p.photo}">`:'';
@@ -627,7 +637,7 @@ function render(){
  if(FORM)return;
  document.body.className=R.status==='night'?'night':'';
  let h=`<div class="bar"><span>ルーム <b>${R.code}</b></span><span>${stat()} <a onclick="toggleSnd()" style="margin-left:8px;font-size:18px">${SND?'🔊':'🔇'}</a></span></div>`;
- if(ROLE&&!GM){const r=RI(ROLE);h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div style="text-align:center">${icon(ROLE,96,1)}</div><div class="big" style="font-size:24px">${esc(r.n)}</div><div class="sub">${esc(r.d)}</div><div class="sub">陣営：${TEAM[r.team]||''}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
+ if(ROLE&&!GM){const r=RI(ROLE);h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div style="text-align:center">${icon(ROLE,96,1)}</div><div class="big" style="font-size:24px">${esc(r.n)} ${tchip(r.team)}</div><div class="sub">${esc(r.d)}</div><div class="sub">陣営：${TEAM[r.team]||''}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
 if(!GM&&M&&!M.alive&&R.status!=='lobby'&&R.status!=='ended'){h+=`<div class="card"><b>💀 あなたは死亡しています</b><div class="sub" style="margin:6px 0">見たい人だけ、全員の役職を確認できます。生きている人には話さないでください。</div><button class="sec" onclick="SHOWALL=!SHOWALL;render()">${SHOWALL?'役職一覧を閉じる':'👁 全員の役職を見る'}</button></div>`;if(SHOWALL)h+=allRoles()}
  if(!GM&&ROLE&&M&&M.alive&&R.status!=='lobby'&&R.status!=='ended'&&((R.role_defs||{})[ROLE]||{}).know_all)h+=allRoles();
  h+=R.status==='lobby'?lobby():R.status==='ended'?ended():play();
@@ -678,7 +688,7 @@ function gmPlay(){
  const rn={};S.forEach(x=>rn[x.player_id]=x.role);
  const none='<span class="sub">まだありません</span>';
  let h=`<div class="card"><div class="sub">あなたはGMです</div><div class="big" id="tm"></div></div>`;
- h+=`<div class="card"><h2>全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rn[p.id]?icon(rn[p.id],28)+esc(RI(rn[p.id]).n):''}</span></div>`).join('')}</div>`;
+ h+=`<div class="card"><h2>全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rn[p.id]?icon(rn[p.id],28)+esc(RI(rn[p.id]).n)+' '+tchip(RI(rn[p.id]).team):''}</span></div>`).join('')}</div>`;
  if(R.status==='vote'){const vs=V.filter(v=>v.day===R.day&&v.round===R.revote);
   h+=`<div class="card"><h2>投票状況 ${vs.length}/${P.filter(p=>p.alive).length}</h2>${vs.map(v=>`<div>${nm(v.voter)} → ${nm(v.target)}</div>`).join('')||none}</div>`}
  if(R.status==='night'){const as=A.filter(a=>a.day===R.day);
@@ -695,7 +705,7 @@ function ended(){
  const rm={};S.forEach(s=>rm[s.player_id]=s.role);
  const wolfWin=R.winner==='wolf';
  return `<div class="card"><div class="big ${wolfWin?'red':''}">${R.winner==='none'?'ゲーム終了（中断）':R.winner==='third'?'第3陣営の勝利':wolfWin?'人狼陣営の勝利':'村人陣営の勝利'}${R.winner==='third'?'<br><span class="sub">最後まで生き残った第3陣営が、村人・人狼より優先して勝利しました</span>':''}</div></div>
- <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=!!(R.winners&&R.winners.includes(p.id));return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?icon(r,28)+esc(RI(r).n):''} ${t?'🏆':''}</span></div>`}).join('')}</div>
+ <div class="card"><h2>全員の役職</h2>${P.map(p=>{const r=rm[p.id],t=!!(R.winners&&R.winners.includes(p.id));return `<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${r?icon(r,28)+esc(RI(r).n)+' '+tchip(RI(r).team):''} ${t?'🏆':''}</span></div>`}).join('')}</div>
  ${logCard()}<button onclick="leave()">ホームに戻る</button>
  ${R.host===U.id?`<button class="sec" onclick="if(confirm('このルームのデータを削除します'))rpc('delete_room',{p_room:R.id}).then(leave)">ルームのデータを削除（ホスト）</button>`:''}`;
 }
