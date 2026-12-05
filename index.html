@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5b4bdb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>オンライン人狼</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--sub:#6b6b70;--ac:#5b4bdb;--ac2:#ece9ff;--bd:#e2e0da;--red:#d03c3c;--night:#1f2340;color-scheme:light}
@@ -112,7 +112,9 @@ button.opt.sel{border-color:var(--ac);background:var(--ac2)}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const sb=supabase.createClient('https://gifwpzadamjeoobbtiog.supabase.co','sb_publishable_ug5AvJZAoRw3gNN0Y7yP_w_-yspE0Y3');
+let sb=null;try{sb=supabase.createClient('https://gifwpzadamjeoobbtiog.supabase.co','sb_publishable_ug5AvJZAoRw3gNN0Y7yP_w_-yspE0Y3')}catch(e){}
+let OFFLINE=false,OFFMSG='',LOCAL=false,REDRAW=null;
+const redraw=()=>R?render():(REDRAW||home)();
 const $=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -184,7 +186,7 @@ function playAnim(a){return new Promise(res=>{
   h=`<div class="vig2"></div><div class="shk"><div class="stg">${tl(p,'ha')}${tl(p,'hb')}<i class="cutw"><i class="cut"></i></i></div><div class="nm">${nm}</div></div><div class="rf"></div><div class="stp">襲撃</div>`;
   later(900,()=>{SFX.slash();vib([40,30,100])})}
  else if(a.t==='win'){const w=a.w,wolf=w==='wolf',third=w==='third';dur=third&&a.pre?9100:6200;
-  const wl=P.filter(x=>R.winners&&R.winners.includes(x.id));
+  const wl=a.wl||P.filter(x=>R.winners&&R.winners.includes(x.id));
   let cf='';if(!wolf)for(let i=0;i<40;i++)cf+=`<i class="cf" style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},90%,60%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${(third&&a.pre?2.3:0)+Math.random()*2}s"></i>`;
   const claws=wolf?[22,38,54].map((t,i)=>`<i class="claw" style="top:${t}%;animation-delay:${.1+i*.15}s"></i>`).join(''):'';
   const pre=third&&a.pre;el.className='ov win '+(wolf?'w':third?'x':'v')+(pre?' pre':'');
@@ -205,7 +207,7 @@ function iswolf(){const d=R&&R.role_defs&&R.role_defs[ROLE];return !!(d&&d.actio
 const csum=c=>Object.values(c||{}).reduce((a,b)=>a+b,0);
 function defCounts(n){const w=n<8?1:n<12?2:3,c={wolf:w,seer:1,knight:n>=6?1:0,medium:n>=8?1:0,madman:n>=7?1:0};c.citizen=n-w-1-c.knight-c.medium-c.madman;return c}
 function RI(k){const d=R&&R.role_defs&&R.role_defs[k];if(d)return{n:d.name,d:d.desc||'',team:d.team,img:d.img};const b=RL[k];if(b)return{n:b[0],d:b[1],team:TEAMB[k]};const l=LIB.find(x=>x.id===k);return l?{n:l.def.name,d:l.def.desc||'',team:l.def.team,img:l.def.img}:{n:k,d:'',team:'village'}}
-async function loadLib(){try{const {data}=await sb.from('role_defs').select('*').order('created_at');LIB=data||[]}catch(e){}}
+async function loadLib(){if(LOCAL)return;if(!sb){LIB=[];return}try{const {data}=await sb.from('role_defs').select('*').order('created_at');LIB=data||[]}catch(e){}}
 const cas=k=>BI[k]||((LIB.find(x=>x.id===k)||{def:{}}).def.counts_as)||'human';
 function warns(c){
  const tot=csum(c);let w=0,h=0;for(const k in c){const a=cas(k);if(a==='wolf')w+=c[k];else if(a==='human')h+=c[k]}
@@ -228,10 +230,10 @@ function rolesCard(ctx){
  ${ctx==='lobby'?`<button onclick="saveRoles()">この構成で保存</button><button class="sec" onclick="autoRoles()">参加人数に合わせて自動配分</button>`:''}</div>`;
 }
 function roleList(){if(!R.role_counts)return '';return `<div class="card"><h2>役職の構成</h2>${Object.entries(R.role_counts).map(([k,v])=>`<div class="row"><span>${icon(k,36)}${esc(RI(k).n)} <span class="chip">${TEAM[RI(k).team]||''}</span><br><span class="sub">${esc(RI(k).d)}</span></span><b>${v}</b></div>`).join('')}</div>`}
-function rc(k,d){CNT[k]=Math.max(0,(CNT[k]||0)+d);R?render():home()}
+function rc(k,d){CNT[k]=Math.max(0,(CNT[k]||0)+d);redraw()}
 function saveRoles(){const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];rpc('set_roles',{p_room:R.id,p_counts:c}).then(()=>{CNT=null;toast('役職構成を保存しました');return refresh()}).then(()=>render()).catch(()=>{})}
 function autoRoles(){if(P.length<5)return toast('5人以上で使えます');CNT=defCounts(P.length);saveRoles()}
-function delRole(id){if(!confirm('この役職を削除しますか'))return;rpc('delete_role',{p_id:id}).then(async()=>{if(CNT)delete CNT[id];await loadLib();R?render():home()}).catch(()=>{})}
+function delRole(id){if(!confirm('この役職を削除しますか'))return;if(LOCAL){const a=lload().filter(x=>x.id!==id);lsave(a);LIB=a;if(CNT)delete CNT[id];redraw();return}rpc('delete_role',{p_id:id}).then(async()=>{if(CNT)delete CNT[id];await loadLib();redraw()}).catch(()=>{})}
 const PRE={nekomata:{name:'猫又',desc:'処刑されると生存者1人を道連れにする。襲撃で死ぬと人狼1人を道連れにする。最後まで生き残れば勝利。',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'random_alive',on_attack:'random_wolf',medium:false,win_cond:'survive'},
  fox:{name:'妖狐',desc:'襲撃されても死なないが、占われると死ぬ。最後まで生き残れば勝利。',team:'third',action:'none',counts_as:'none',divine_as:'human',attack_immune:true,die_on_divined:true,on_exec:'none',on_attack:'none',medium:false,win_cond:'survive'}};
 const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']],
@@ -258,10 +260,10 @@ function formScreen(){
  <p class="sub">第3陣営の「最後まで生き残る」は、生き残っていれば村人・人狼の勝利より優先され、第3陣営だけが勝ちます（村人・人狼は敗北）。作った役職は自分のアカウントに保存され、次のルームでも使えます。</p></div>
  <button onclick="saveRole()">保存する</button><button class="sec" onclick="closeForm()">戻る</button>`;
 }
-function closeForm(){FORM=null;R?render():home()}
+function closeForm(){FORM=null;redraw()}
 function saveRole(){
  if(!FORM.name.trim())return toast('役職名を入力してください');
- rpc('save_role',{p_def:FORM}).then(async()=>{await loadLib();FORM=null;toast('役職を保存しました。人数を設定してください');R?render():home()}).catch(()=>{})
+ (LOCAL?lsaveRole():rpc('save_role',{p_def:FORM})).then(async()=>{await loadLib();FORM=null;toast('役職を保存しました。人数を設定してください');redraw()}).catch(()=>{})
 }
 
 function wolfChat(ro){
@@ -285,16 +287,186 @@ function pickRoleImg(el){
   FORM.img=c.toDataURL('image/jpeg',0.8);URL.revokeObjectURL(u);formScreen()};
  im.src=u;
 }
+/*LE-START*/
+const BDEFS={
+ citizen:{name:'市民',desc:'特殊能力なし。議論と投票で人狼を探す。',team:'village',counts_as:'human',divine_as:'human',action:'none'},
+ wolf:{name:'人狼',desc:'夜に1人を襲撃する。仲間の人狼がわかる。',team:'wolf',counts_as:'wolf',divine_as:'wolf',action:'attack'},
+ seer:{name:'占い師',desc:'夜に1人を占い、人狼かどうかを知る。',team:'village',counts_as:'human',divine_as:'human',action:'divine'},
+ knight:{name:'騎士',desc:'夜に1人を護衛する（自分以外・連続護衛不可）。',team:'village',counts_as:'human',divine_as:'human',action:'guard'},
+ medium:{name:'霊媒師',desc:'前日の処刑者が人狼だったかを知る。',team:'village',counts_as:'human',divine_as:'human',action:'none',medium:true},
+ madman:{name:'狂人',desc:'人間扱いだが人狼陣営の勝利を目指す。',team:'wolf',counts_as:'human',divine_as:'human',action:'none'}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function lNew(names,photos,counts,lib){
+ const roles=[],defs={};
+ for(const k in counts)if(counts[k]>0){defs[k]=BDEFS[k]||(lib.find(x=>x.id===k)||{}).def;for(let i=0;i<counts[k];i++)roles.push(k)}
+ shuf(roles);
+ return {pl:names.map((n,i)=>({id:'p'+i,name:n,photo:photos[i]||'',alive:true,role:roles[i]})),defs,day:1,lastExec:null,prevGuard:{},curGuard:{},log:[],winner:null,winners:[],pre:null};
+}
+const ldef=(G,p)=>G.defs[p.role]||BDEFS.citizen;
+const lby=(G,id)=>G.pl.find(p=>p.id===id);
+function lWin(G){let w=0,h=0;for(const p of G.pl)if(p.alive){const c=ldef(G,p).counts_as;if(c==='wolf')w++;else if(c==='human')h++}return w>=h?'wolf':w===0?'village':null}
+function lFinish(G,win){
+ const tw=G.pl.filter(p=>p.alive&&ldef(G,p).team==='third'&&ldef(G,p).win_cond==='survive');
+ if(tw.length){G.pre=win;G.winner='third';G.winners=tw.map(p=>p.id);return}
+ G.winner=win;
+ G.winners=G.pl.filter(p=>{const d=ldef(G,p),wc=d.win_cond||'team';return (wc==='team'&&d.team===win)||(wc==='survive'&&p.alive)||(wc==='survive_with_village'&&p.alive&&win==='village')||(wc==='survive_with_wolf'&&p.alive&&win==='wolf')}).map(p=>p.id);
+}
+function lRevenge(G,dead,trg,voters){
+ const md=ldef(G,dead)[trg==='exec'?'on_exec':'on_attack'];if(!md||md==='none')return null;
+ let c=G.pl.filter(p=>p.alive&&p!==dead&&(md==='random_alive'||(md==='voter'&&voters.includes(p.id))||(md==='random_wolf'&&ldef(G,p).counts_as==='wolf')));
+ if(!c.length&&md==='voter')c=G.pl.filter(p=>p.alive&&p!==dead);
+ if(!c.length)return null;const t=pick(c);t.alive=false;return t;
+}
+function lNight(G,acts){
+ const ev=[],at=acts.filter(a=>a.kind==='attack');let ex=null,died=false;
+ if(at.length){const c={};at.forEach(a=>c[a.target]=(c[a.target]||0)+1);const mx=Math.max(...Object.values(c));ex=pick(Object.keys(c).filter(k=>c[k]===mx))}
+ if(ex&&!acts.some(a=>a.kind==='guard'&&a.target===ex)){const p=lby(G,ex);
+  if(!ldef(G,p).attack_immune){p.alive=false;died=true;ev.push(p);const r=lRevenge(G,p,'attack',[]);if(r)ev.push(r)}}
+ acts.filter(a=>a.kind==='divine').forEach(a=>{const p=lby(G,a.target);if(p.alive&&ldef(G,p).die_on_divined){p.alive=false;died=true;ev.push(p)}});
+ return {ev,died};
+}
+function lTallyCalc(votes){const c={};Object.values(votes).forEach(t=>c[t]=(c[t]||0)+1);const mx=Math.max(0,...Object.values(c));return Object.keys(c).filter(k=>c[k]===mx)}
+/*LE-END*/
+// ===== 1台で遊ぶ（オフライン）=====
+let LG=null,LN=[],LP=[],LD=180,LT=null;
+const lload=()=>{try{return JSON.parse(ls('lroles')||'[]')}catch(e){return[]}};
+const lsave=a=>ls('lroles',JSON.stringify(a));
+function lsaveRole(){const d={...FORM};if(d.team==='third'&&d.win_cond==='team')d.win_cond='survive';const a=lload();a.push({id:'L'+Date.now().toString(36),def:d});lsave(a);LIB=a;return Promise.resolve()}
+const lBusy=()=>{$.innerHTML='<div class="card" style="text-align:center"><p class="sub">…</p></div>'};
+function lSetup(){
+ LOCAL=true;REDRAW=lSetup;clearInterval(LT);document.body.className='';
+ LIB=lload();if(!CNT)CNT=defCounts(MX);
+ while(LN.length<15)LN.push('プレイヤー'+(LN.length+1));
+ const n=csum(CNT);
+ $.innerHTML=`<h1>📱 1台で遊ぶ</h1><p class="sub">1台の端末を順番に回して遊びます。通信は不要です。</p>
+ ${rolesCard('home')}
+ <div class="card"><h2>参加者（${n}人）</h2>${LN.slice(0,n).map((nm,i)=>`<div class="row" style="margin:4px 0"><label class="av">${LP[i]?`<img src="${LP[i]}">`:'📷'}<input type="file" accept="image/*" hidden onchange="pickLP(${i},this)"></label><input type="text" style="flex:1" maxlength="8" value="${esc(nm)}" onchange="LN[${i}]=this.value.trim()||'P${i+1}'"></div>`).join('')}</div>
+ <div class="card"><div class="row"><b>議論時間</b><b id="ldv">${LD/60}分</b></div><input type="range" min="1" max="10" value="${LD/60}" oninput="LD=this.value*60;document.getElementById('ldv').textContent=this.value+'分'"></div>
+ <button ${n>=5&&n<=15?'':'disabled'} onclick="lBegin()">ゲーム開始</button><button class="sec" onclick="lExit()">戻る</button>`;
+}
+function pickLP(i,el){
+ const f=el.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const m=Math.min(im.width,im.height),g=c.getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);
+  LP[i]=c.toDataURL('image/jpeg',0.8);URL.revokeObjectURL(u);lSetup()};
+ im.src=u;
+}
+function lExit(){LOCAL=false;REDRAW=null;LG=null;CNT=null;LIBL=false;LIB=[];clearInterval(LT);Q=[];document.body.className='';home()}
+function lBegin(){
+ const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];const n=csum(c);
+ LG=lNew(LN.slice(0,n),LP.slice(0,n),c,LIB);LG.disc=LD;LG.log=['ゲーム開始'];lReveal(0,false);
+}
+function lPass(p,label,next){
+ document.body.className=label.includes('夜')?'night':'';
+ $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${label}</p>${p.photo?`<img class="pic" style="width:96px;height:96px" src="${p.photo}">`:''}<div class="big">${esc(p.name)}</div><p class="sub">本人だけが画面を見てください</p><button onclick="${next}">私は${esc(p.name)}です（開く）</button></div>`;
+}
+function lReveal(i,open){
+ if(i>=LG.pl.length){LG.day=1;lBusy();Q.push({t:'banner',cls:'start',txt:'ゲーム開始！',sub:'初日の夜は役職確認のみ'});return runQ().then(lDay)}
+ const p=LG.pl[i];
+ if(!open)return lPass(p,'役職確認',`lReveal(${i},true)`);
+ const d=ldef(LG,p),mates=d.action==='attack'?LG.pl.filter(q=>q!==p&&ldef(LG,q).action==='attack').map(q=>q.name):null;
+ document.body.className='';
+ $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div><button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
+}
+const lchips=()=>'<p>'+LG.pl.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
+function lDay(){
+ clearInterval(LT);document.body.className='';
+ let t=LG.disc;const tot=t;
+ $.innerHTML=`<div class="bar"><span>${LG.day}日目 昼</span><span>生存 ${LG.pl.filter(p=>p.alive).length}/${LG.pl.length}</span></div>
+ <div class="card"><div class="sub" style="text-align:center">議論の残り時間</div><div class="big" id="ltm"></div><div class="tbar"><i id="ltb"></i></div>${lchips()}</div>
+ <button onclick="lGoVote()">投票へ進む</button>`;
+ const draw=()=>{const e=document.getElementById('ltm');if(!e)return;e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');e.classList.toggle('red',t>0&&t<=10);document.getElementById('ltb').style.width=(t/tot*100)+'%'};
+ draw();LT=setInterval(()=>{t--;draw();if(t<=0)lGoVote()},1000);
+}
+function lGoVote(){
+ clearInterval(LT);lBusy();LG.votes={};LG.vq=LG.pl.filter(p=>p.alive).map(p=>p.id);LG.vk=0;LG.cands=null;LG.round=0;
+ Q.push({t:'banner',cls:'vote',txt:'投票スタート',sub:'処刑したい人を選ぼう',dur:1300});runQ().then(()=>lVoteTurn(false));
+}
+function lVoteTurn(open){
+ if(LG.vk>=LG.vq.length)return lTally();
+ const p=lby(LG,LG.vq[LG.vk]);
+ if(!open)return lPass(p,'投票'+(LG.round?`（再投票${LG.round}回目）`:''),'lVoteTurn(true)');
+ const list=LG.pl.filter(x=>x.alive&&x!==p&&(!LG.cands||LG.cands.includes(x.id)));
+ $.innerHTML=`<div class="card"><p class="sub">${esc(p.name)}の投票</p><h2>処刑したい人を選ぶ</h2>${list.map(x=>`<button class="opt" onclick="lVote('${x.id}')">${av(x)}${esc(x.name)}</button>`).join('')}</div>`;
+}
+function lVote(t){LG.votes[LG.vq[LG.vk]]=t;LG.vk++;lVoteTurn(false)}
+async function lTally(){
+ lBusy();
+ const tops=lTallyCalc(LG.votes),q=[{t:'endvote'}];
+ if(tops.length===1){
+  const e=lby(LG,tops[0]);e.alive=false;LG.lastExec=e;
+  const voters=Object.keys(LG.votes).filter(v=>LG.votes[v]===e.id);
+  q.push({t:'exec',p:e});LG.log.push(`${LG.day}日目の昼：${e.name}を処刑`);
+  const r=lRevenge(LG,e,'exec',voters);if(r){q.push({t:'slash',p:r});LG.log.push(`${LG.day}日目の昼：${r.name}が道連れ`)}
+ }else if(tops.length>1&&LG.round<2){
+  LG.round++;LG.cands=tops;Q.push(...q,{t:'banner',cls:'tie',txt:'同票！',sub:'再投票です'});await runQ();
+  LG.votes={};LG.vk=0;return lVoteTurn(false);
+ }else{LG.lastExec=null;q.push({t:'banner',cls:'peace',txt:'処刑なし',sub:'誰も処刑されませんでした'});LG.log.push(`${LG.day}日目の昼：処刑なし`)}
+ const w=lWin(LG);if(w){lFinish(LG,w);return lEnd(q)}
+ LG.day++;q.push({t:'banner',cls:'night',txt:'🌙 夜になりました',sub:'端末を順番に回してください',dur:1500});
+ Q.push(...q);await runQ();lNightStart();
+}
+function lNightStart(){LG.acts=[];LG.nq=LG.pl.filter(p=>p.alive).map(p=>p.id);LG.nk=0;lNightTurn(false)}
+function lNightTurn(open){
+ if(LG.nk>=LG.nq.length)return lMorning();
+ const p=lby(LG,LG.nq[LG.nk]);
+ if(!open)return lPass(p,`${LG.day}日目の夜`,'lNightTurn(true)');
+ const d=ldef(LG,p),ak=d.action,others=LG.pl.filter(x=>x.alive&&x!==p);
+ let b='';
+ if(d.medium){const e=LG.lastExec;b+=`<p>${e?`昨日処刑された${esc(e.name)}は <b>${ldef(LG,e).divine_as==='wolf'?'人狼でした':'人狼ではありませんでした'}</b>`:'昨日の処刑者はいません。'}</p>`}
+ const btns=(l,fn)=>l.map(x=>`<button class="opt" onclick="${fn}('${x.id}')">${av(x)}${esc(x.name)}</button>`).join('');
+ if(ak==='attack'){
+  const mates=LG.pl.filter(q=>q!==p&&ldef(LG,q).action==='attack'),picks=LG.acts.filter(a=>a.kind==='attack'&&mates.some(m=>m.id===a.pid));
+  b+=`<p>仲間：<b>${mates.length?mates.map(m=>esc(m.name)).join('、'):'なし'}</b></p>${picks.map(a=>`<p class="sub">${esc(lby(LG,a.pid).name)} → ${esc(lby(LG,a.target).name)}</p>`).join('')}<h2>襲撃する相手を選ぶ</h2>`+btns(others.filter(x=>ldef(LG,x).action!=='attack'),'lAct');
+ }else if(ak==='divine')b+='<h2>占う相手を選ぶ</h2>'+btns(others,'lAct');
+ else if(ak==='guard')b+='<h2>護衛する相手を選ぶ</h2>'+btns(others.filter(x=>x.id!==LG.prevGuard[p.id]),'lAct');
+ else b+=(d.medium?'':'<p>この夜にできる行動はありません。</p>')+'<button onclick="lNext()">次へ</button>';
+ $.innerHTML=`<div class="card"><p class="sub">${esc(p.name)}（${esc(RI(p.role).n)}）</p>${b}</div>`;
+}
+function lNext(){LG.nk++;lNightTurn(false)}
+function lAct(t){
+ const p=lby(LG,LG.nq[LG.nk]),ak=ldef(LG,p).action;
+ LG.acts.push({pid:p.id,kind:ak,target:t});if(ak==='guard')LG.curGuard[p.id]=t;
+ if(ak==='divine'){const x=lby(LG,t);$.innerHTML=`<div class="card"><p>${esc(x.name)}は</p><div class="big">${ldef(LG,x).divine_as==='wolf'?'人狼です':'人狼ではありません'}</div></div><button onclick="lNext()">次へ</button>`;return}
+ lNext();
+}
+async function lMorning(){
+ lBusy();
+ document.body.className='';
+ const {ev}=lNight(LG,LG.acts);LG.prevGuard=LG.curGuard;LG.curGuard={};
+ const q=[{t:'dawn'}];
+ if(ev.length)ev.forEach(p=>{q.push({t:'slash',p});LG.log.push(`${LG.day}日目の夜：${p.name}が死亡`)});
+ else{q.push({t:'banner',cls:'peace',txt:'平和な朝',sub:'昨夜は誰も死亡しませんでした'});LG.log.push(`${LG.day}日目の夜：犠牲者なし`)}
+ const w=lWin(LG);if(w){lFinish(LG,w);return lEnd(q)}
+ q.push({t:'banner',cls:'day',txt:'☀ '+LG.day+'日目',sub:'議論スタート',dur:1200});
+ Q.push(...q);await runQ();lDay();
+}
+async function lEnd(q){
+ lBusy();
+ const wl=LG.pl.filter(p=>LG.winners.includes(p.id));
+ LG.log.push(LG.winner==='third'?'第3陣営の勝利':LG.winner==='wolf'?'人狼陣営の勝利':'村人陣営の勝利');
+ Q.push(...q,{t:'win',w:LG.winner,pre:LG.winner==='third'?LG.pre:null,wl});await runQ();lResult();
+}
+function lResult(){
+ document.body.className='';const w=LG.winner;
+ $.innerHTML=`<h1>ゲーム終了</h1><div class="card"><div class="big ${w==='wolf'?'red':''}">${w==='third'?'第3陣営の勝利':w==='wolf'?'人狼陣営の勝利':'村人陣営の勝利'}${w==='third'?'<br><span class="sub">最後まで生き残った第3陣営が、村人・人狼より優先して勝利しました</span>':''}</div></div>
+ <div class="card"><h2>全員の役職</h2>${LG.pl.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${icon(p.role,28)}${esc(RI(p.role).n)} ${LG.winners.includes(p.id)?'🏆':''}</span></div>`).join('')}</div>
+ <div class="card"><h2>進行履歴</h2><div class="log">${LG.log.map(esc).join('<br>')}</div></div>
+ <button onclick="lBegin()">同じ設定で再戦</button><button class="sec" onclick="lSetup()">設定に戻る</button><button class="sec" onclick="lExit()">ホームへ</button>`;
+}
+
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const m=Object.keys(ERR).find(k=>error.message.includes(k));toast(m?ERR[m]:error.message);if(error.message.includes('already')){error.already=true}throw error}return data}
 const av=p=>p.photo?`<img class="pic" src="${p.photo}">`:'';
 
 // ===== 起動 =====
 (async()=>{
+ if(!sb){OFFLINE=true;home();return}
  try{let {data:{session}}=await sb.auth.getSession();
   if(!session){const {data,error}=await sb.auth.signInAnonymously();if(error)throw error;session=data.session}
   U=session.user;
- }catch(e){$.innerHTML=`<div class="card red">ログインに失敗しました：${esc(e.message)}<br>Supabaseで Anonymous sign-ins をオンにしてください。</div>`;return}
+ }catch(e){OFFLINE=true;OFFMSG=e.message||'';home();return}
  const saved=ls('room');
  if(saved&&await enter(saved))return;
  home();
@@ -307,7 +479,8 @@ function home(){
  document.body.className='';
  if(!CNT)CNT=defCounts(MX);
  if(!LIBL){LIBL=true;loadLib().then(()=>{if(!R&&!FORM)home()})}
- $.innerHTML=`<h1>🐺 オンライン人狼</h1>
+ $.innerHTML=`<h1>🐺 オンライン人狼</h1>${OFFLINE?`<div class="card red">オンラインに接続できません。${esc(OFFMSG)}<br>「1台で遊ぶ」は通信なしで使えます。</div>`:''}
+ <div class="card"><h2>📱 1台で遊ぶ</h2><p class="sub">1台の端末を順番に回して遊びます。通信なしでも動きます。</p><button class="sec" onclick="lSetup()">1台で遊ぶ（オフライン対応）</button></div>
  <div class="card"><div class="row"><label class="av">${PH?`<img src="${PH}">`:'📷'}<input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
  <input id="nm" type="text" maxlength="12" placeholder="ニックネーム" value="${esc(NM)}" oninput="NM=this.value;ls('nm',NM)"></div><p class="sub">写真は任意です</p></div>
  <div class="card"><h2>ルームを作る</h2><div class="row"><span>人数</span><b id="mx">${csum(CNT)}人</b></div>
@@ -324,12 +497,14 @@ function pickPhoto(el){
 }
 function needName(){if(!NM.trim()){toast('ニックネームを入力してください');return true}}
 async function create(){
+ if(!U)return toast('オンラインに接続できません');
  if(!ASGM&&needName())return;
  const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];
  try{const code=await rpc('create_room',{p_name:NM.trim()||'GM',p_max:csum(c),p_photo:PH||null,p_gm:ASGM,p_roles:c});
   const {data}=await sb.from('rooms').select('id').eq('code',code).single();await enter(data.id)}catch(e){}
 }
 async function join(){
+ if(!U)return toast('オンラインに接続できません');
  if(needName())return;
  try{const id=await rpc('join_room',{p_code:CD,p_name:NM.trim(),p_photo:PH||null});await enter(id)}catch(e){}
 }
@@ -464,4 +639,5 @@ function tickUI(){
  t.classList.toggle('red',s>0&&s<=10);const tot={day:R.disc_sec,vote:R.vote_sec,night:R.night_sec}[R.status],bb=document.getElementById('tbi');if(bb&&tot)bb.style.width=Math.min(100,s/tot*100)+'%';
  if(s<=0&&Date.now()-lastTick>2500){lastTick=Date.now();sb.rpc('tick',{p_room:R.id}).then(()=>refresh())}
 }
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
