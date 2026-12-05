@@ -202,6 +202,7 @@ function playAnim(a){return new Promise(res=>{
 const BI={citizen:'human',wolf:'wolf',seer:'human',knight:'human',medium:'human',madman:'human'};
 const TEAMB={citizen:'village',wolf:'wolf',seer:'village',knight:'village',medium:'village',madman:'wolf'};
 const TEAM={village:'村人陣営',wolf:'人狼陣営',third:'第3陣営'};
+let DEFS={k:'',id:'',v:null},QA={k:'',a:null,b:null};
 let LIB=[],LIBL=false,CNT=null,FORM=null,WC=[],PICK=null;
 function iswolf(){const d=R&&R.role_defs&&R.role_defs[ROLE];return !!(d&&d.action==='attack')}
 const csum=c=>Object.values(c||{}).reduce((a,b)=>a+b,0);
@@ -234,7 +235,9 @@ function rc(k,d){CNT[k]=Math.max(0,(CNT[k]||0)+d);redraw()}
 function saveRoles(){const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];rpc('set_roles',{p_room:R.id,p_counts:c}).then(()=>{CNT=null;toast('役職構成を保存しました');return refresh()}).then(()=>render()).catch(()=>{})}
 function autoRoles(){if(P.length<5)return toast('5人以上で使えます');CNT=defCounts(P.length);saveRoles()}
 function delRole(id){if(!confirm('この役職を削除しますか'))return;if(LOCAL){const a=lload().filter(x=>x.id!==id);lsave(a);LIB=a;if(CNT)delete CNT[id];redraw();return}rpc('delete_role',{p_id:id}).then(async()=>{if(CNT)delete CNT[id];await loadLib();redraw()}).catch(()=>{})}
-const PRE={nekomata:{name:'猫又',desc:'処刑されると生存者1人を道連れにする。襲撃で死ぬと人狼1人を道連れにする。最後まで生き残れば勝利。',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'random_alive',on_attack:'random_wolf',medium:false,win_cond:'survive'},
+const PRE={nekomata:{name:'猫又',desc:'処刑されると生存者1人を道連れにする。襲撃で死ぬと人狼1人を道連れにする。',team:'village',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'random_alive',on_attack:'random_wolf',medium:false,win_cond:'team'},
+ god:{name:'神',desc:'全員の役職を知っている。最後まで生き残れば勝利する。',team:'third',action:'none',counts_as:'none',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:true,win_on_exec:false,win_cond:'survive'},
+ teru:{name:'てるてる坊主',desc:'処刑されると、その時点で単独で勝利する。',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,win_on_exec:true,win_cond:'special'},
  fox:{name:'妖狐',desc:'襲撃されても死なないが、占われると死ぬ。最後まで生き残れば勝利。',team:'third',action:'none',counts_as:'none',divine_as:'human',attack_immune:true,die_on_divined:true,on_exec:'none',on_attack:'none',medium:false,win_cond:'survive'}};
 const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']],
  action:[['none','なし'],['divine','夜に1人を占う'],['guard','夜に1人を護衛する']],
@@ -245,15 +248,17 @@ const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','�
  on_exec:[['none','何も起きない'],['voter','投票した人から1人を道連れ'],['random_alive','生存者からランダムで1人を道連れ']],
  on_attack:[['none','何も起きない'],['random_wolf','人狼からランダムで1人を道連れ'],['random_alive','生存者からランダムで1人を道連れ']],
  medium:[[false,'なし'],[true,'あり（前日の処刑者の判定を知る）']],
- win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る（村人・人狼より優先して勝利）'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存']]};
-const LBL={team:'陣営',action:'夜の行動',counts_as:'勝敗判定での数え方',divine_as:'占われた時の結果',attack_immune:'襲撃されたら',die_on_divined:'占われたら',on_exec:'処刑されたら',on_attack:'襲撃で死んだら',medium:'霊媒の能力',win_cond:'勝利条件'};
-function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,win_cond:'survive'};formScreen()}
+ know_all:[[false,'なし'],[true,'あり（全員の役職を知っている）']],
+ win_on_exec:[[false,'なし'],[true,'処刑されたら、その時点で単独勝利']],
+ win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る（村人・人狼より優先して勝利）'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存'],['special','特殊（他の効果でのみ勝利）']]};
+const LBL={team:'陣営',action:'夜の行動',counts_as:'勝敗判定での数え方',divine_as:'占われた時の結果',attack_immune:'襲撃されたら',die_on_divined:'占われたら',on_exec:'処刑されたら',on_attack:'襲撃で死んだら',medium:'霊媒の能力',know_all:'全員の役職',win_on_exec:'処刑されたとき',win_cond:'勝利条件'};
+function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,win_on_exec:false,win_cond:'survive'};formScreen()}
 function ff(k,v){FORM[k]=v}
 function fsel(k){return `<div class="row"><span>${LBL[k]}</span><select onchange="ff('${k}',this.value==='true'?true:this.value==='false'?false:this.value)">${OPT[k].map(([v,l])=>`<option value="${v}" ${String(FORM[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`}
 function formScreen(){
  document.body.className='';
  $.innerHTML=`<h1>役職を作る</h1>
- <div class="card"><div class="sub">テンプレートから作る</div><button class="sec" onclick="openForm('nekomata')">猫又（第3陣営）</button><button class="sec" onclick="openForm('fox')">妖狐（第3陣営）</button></div>
+ <div class="card"><div class="sub">テンプレートから作る</div><button class="sec" onclick="openForm('nekomata')">猫又（第3陣営）</button><button class="sec" onclick="openForm('fox')">妖狐（第3陣営）</button><button class="sec" onclick="openForm('god')">神（第3陣営）</button><button class="sec" onclick="openForm('teru')">てるてる坊主（第3陣営）</button></div>
  <div class="card"><input type="text" placeholder="役職名" maxlength="12" value="${esc(FORM.name)}" oninput="ff('name',this.value)">
  <input type="text" placeholder="役職の説明（プレイヤーに表示されます）" maxlength="200" value="${esc(FORM.desc)}" oninput="ff('desc',this.value)">
  <div class="row"><label class="av" style="width:64px;height:64px;border-radius:16px">${FORM.img?`<img src="${FORM.img}">`:'🖼'}<input type="file" accept="image/*" hidden onchange="pickRoleImg(this)"></label><span class="sub">役職の画像（任意）。登録しなければ、画像なしで進行します${FORM.img?' <a onclick="FORM.img=null;formScreen()" style="color:var(--red)">削除</a>':''}</span></div>${Object.keys(OPT).map(fsel).join('')}
@@ -266,6 +271,12 @@ function saveRole(){
  (LOCAL?lsaveRole():rpc('save_role',{p_def:FORM})).then(async()=>{await loadLib();FORM=null;toast('役職を保存しました。人数を設定してください');redraw()}).catch(()=>{})
 }
 
+function decoyOn(key,al){
+ if(QA.k!==key)QA={k:key,a:null,b:null};
+ const q=(w,t,l)=>`<h2 style="margin-top:14px">${t}</h2>`+l.map(p=>`<button class="opt${QA[w]===p.id?' sel':''}" onclick="QA['${w}']='${p.id}';render()">${av(p)}${esc(p.name)}</button>`).join('');
+ return '<p>夜にすることはありません。</p><p class="sub">ほかの人に役職を悟られないよう、質問に答えてください。回答は誰にも見られず、ゲーム終了後も公開されません。</p>'+q('a','誰が一番怪しい？',al.filter(p=>p.id!==M.id))+q('b','誰に勝ってほしい？',al);
+}
+function allRoles(){const rm={};S.forEach(x=>rm[x.player_id]=x.role);return `<div class="card"><h2>👁 全員の役職</h2>${P.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${rm[p.id]?icon(rm[p.id],28)+esc(RI(rm[p.id]).n):''}</span></div>`).join('')}</div>`}
 function wolfChat(ro){
  const nm=id=>{const p=P.find(x=>x.id===id);return p?esc(p.name):'?'};
  return `<div class="card"><h2>🐺 人狼の相談</h2><div class="log" id="wlog" style="max-height:220px;overflow:auto">${WC.slice(-60).map(c=>c.sys?`<div class="sub">▶ ${esc(c.body)}</div>`:`<div><b>${nm(c.player_id)}</b>：${esc(c.body)}</div>`).join('')||'<span class="sub">まだ発言がありません</span>'}</div>
@@ -282,9 +293,9 @@ madman:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4a1426"
 function icon(k,sz,c){sz=sz||40;const st=`width:${sz}px;height:${sz}px`+(c?';margin:0':'');if(ICON[k])return `<span class="ri" style="${st}">${ICON[k]}</span>`;const i=RI(k);return i.img?`<img class="ri" style="${st}" src="${i.img}">`:''}
 function pickRoleImg(el){
  const f=el.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
- im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height),g=c.getContext('2d');
-  g.imageSmoothingQuality='high';g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);
-  FORM.img=c.toDataURL('image/jpeg',0.8);URL.revokeObjectURL(u);formScreen()};
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=320;const m=Math.min(im.width,im.height),g=c.getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,320,320);
+  FORM.img=c.toDataURL('image/jpeg',0.85);URL.revokeObjectURL(u);formScreen()};
  im.src=u;
 }
 /*LE-START*/
@@ -367,7 +378,7 @@ function lReveal(i,open){
  if(!open)return lPass(p,'役職確認',`lReveal(${i},true)`);
  const d=ldef(LG,p),mates=d.action==='attack'?LG.pl.filter(q=>q!==p&&ldef(LG,q).action==='attack').map(q=>q.name):null;
  document.body.className='';
- $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div><button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
+ $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div>${d.know_all?lAll():''}<button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
 }
 const lchips=()=>'<p>'+LG.pl.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
 function lDay(){
@@ -398,6 +409,7 @@ async function lTally(){
   const e=lby(LG,tops[0]);e.alive=false;LG.lastExec=e;
   const voters=Object.keys(LG.votes).filter(v=>LG.votes[v]===e.id);
   q.push({t:'exec',p:e});LG.log.push(`${LG.day}日目の昼：${e.name}を処刑`);
+  if(ldef(LG,e).win_on_exec){LG.winner='third';LG.winners=[e.id];LG.pre=null;return lEnd(q)}
   const r=lRevenge(LG,e,'exec',voters);if(r){q.push({t:'slash',p:r});LG.log.push(`${LG.day}日目の昼：${r.name}が道連れ`)}
  }else if(tops.length>1&&LG.round<2){
   LG.round++;LG.cands=tops;Q.push(...q,{t:'banner',cls:'tie',txt:'同票！',sub:'再投票です'});await runQ();
@@ -421,10 +433,13 @@ function lNightTurn(open){
   b+=`<p>仲間：<b>${mates.length?mates.map(m=>esc(m.name)).join('、'):'なし'}</b></p>${picks.map(a=>`<p class="sub">${esc(lby(LG,a.pid).name)} → ${esc(lby(LG,a.target).name)}</p>`).join('')}<h2>襲撃する相手を選ぶ</h2>`+btns(others.filter(x=>ldef(LG,x).action!=='attack'),'lAct');
  }else if(ak==='divine')b+='<h2>占う相手を選ぶ</h2>'+btns(others,'lAct');
  else if(ak==='guard')b+='<h2>護衛する相手を選ぶ</h2>'+btns(others.filter(x=>x.id!==LG.prevGuard[p.id]),'lAct');
- else b+=(d.medium?'':'<p>この夜にできる行動はありません。</p>')+'<button onclick="lNext()">次へ</button>';
- $.innerHTML=`<div class="card"><p class="sub">${esc(p.name)}（${esc(RI(p.role).n)}）</p>${b}</div>`;
+ else{const qa=LG.qa||(LG.qa={a:null,b:null});const ql=(w,t,l)=>`<h2 style="margin-top:14px">${t}</h2>`+l.map(x=>`<button class="opt${qa[w]===x.id?' sel':''}" onclick="lQ('${w}','${x.id}')">${av(x)}${esc(x.name)}</button>`).join('');
+  b+='<p>夜にすることはありません。</p><p class="sub">ほかの人に悟られないよう、質問に答えてください。回答は誰にも見られません。</p>'+ql('a','誰が一番怪しい？',others)+ql('b','誰に勝ってほしい？',LG.pl.filter(x=>x.alive))+`<button ${qa.a&&qa.b?'':'disabled'} onclick="lNext()">次へ</button>`}
+ $.innerHTML=`<div class="card"><p class="sub">${esc(p.name)}（${esc(RI(p.role).n)}）</p>${b}</div>${d.know_all?lAll():''}`;
 }
-function lNext(){LG.nk++;lNightTurn(false)}
+function lNext(){LG.qa=null;LG.nk++;lNightTurn(false)}
+function lQ(w,id){LG.qa[w]=id;lNightTurn(true)}
+const lAll=()=>`<div class="card"><h2>👁 全員の役職</h2>${LG.pl.map(x=>`<div class="row"><span class="${x.alive?'':'dead'}">${av(x)}${esc(x.name)}</span><span>${icon(x.role,28)}${esc(RI(x.role).n)}</span></div>`).join('')}</div>`;
 function lAct(t){
  const p=lby(LG,LG.nq[LG.nk]),ak=ldef(LG,p).action;
  LG.acts.push({pid:p.id,kind:ak,target:t});if(ak==='guard')LG.curGuard[p.id]=t;
@@ -525,8 +540,9 @@ function sub(){
 async function refresh(first){
  if(!R||busy)return !!R;busy=true;
  try{
-  const id=R.id,q=t=>sb.from(t).select('*').eq(t==='rooms'?'id':'room_id',id);
-  const [a,b,c,d,e]=await Promise.all([q('rooms').single(),q('players'),q('events').order('id'),q('notes').order('id'),q('secrets')]);
+  const id=R.id,q=t=>sb.from(t).select('*').eq(t==='rooms'?'id':'room_id',id),RC='id,code,host,max_players,status,day,phase_end,revote,cands,last_exec,winner,disc_sec,vote_sec,night_sec,created_at,gm,paused,paused_left,role_counts,winners';
+  const [a,b,c,d,e]=await Promise.all([sb.from('rooms').select(RC).eq('id',id).single(),q('players'),q('events').order('id'),q('notes').order('id'),q('secrets')]);
+  if(a.data){const ks=Object.keys(a.data.role_counts||{}).sort().join(',')+(a.data.role_counts?'':a.data.status);if(DEFS.k!==ks||DEFS.id!==id){const {data:dd}=await sb.from('rooms').select('role_defs').eq('id',id).single();DEFS={k:ks,id,v:dd?dd.role_defs:null}}a.data.role_defs=DEFS.v}
   const pl=(b.data||[]).sort((x,y)=>x.id<y.id?-1:1),m=pl.find(x=>x.user_id===U.id),isGM=!!(a.data&&a.data.gm===U.id);
   if(a.error||!a.data||(!m&&!isGM)){if(!first){toast('ルームから外れました');leave()}return false}
   GM=isGM;
@@ -547,6 +563,7 @@ function render(){
  document.body.className=R.status==='night'?'night':'';
  let h=`<div class="bar"><span>ルーム <b>${R.code}</b></span><span>${stat()} <a onclick="toggleSnd()" style="margin-left:8px;font-size:18px">${SND?'🔊':'🔇'}</a></span></div>`;
  if(ROLE&&!GM){const r=RI(ROLE);h+=`<div class="card"><div class="sub">あなたの役職${M.alive?'':'（死亡）'}</div><div style="text-align:center">${icon(ROLE,96,1)}</div><div class="big" style="font-size:24px">${esc(r.n)}</div><div class="sub">${esc(r.d)}</div><div class="sub">陣営：${TEAM[r.team]||''}</div>${N.map(n=>`<div>📝 ${esc(n.body)}</div>`).join('')}</div>`}
+ if(!GM&&ROLE&&R.status!=='lobby'&&R.status!=='ended'&&((R.role_defs||{})[ROLE]||{}).know_all)h+=allRoles();
  h+=R.status==='lobby'?lobby():R.status==='ended'?ended():play();
  const wc0=document.getElementById('wc'),wv=wc0?wc0.value:'',wf=wc0&&document.activeElement===wc0;
  $.innerHTML=h;tickUI();
@@ -581,7 +598,7 @@ function play(){
  }
  if(R.status==='night'&&!R.paused){
   const ak=((R.role_defs||{})[ROLE]||{}).action,act={attack:'襲撃する相手',divine:'占う相手',guard:'護衛する相手'}[ak],wf=ak==='attack';
-  h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。</p>':!act?'<p>夜です。朝を待ちましょう…</p>':(DONE===key&&!wf)?'<p>✅ 行動しました。朝を待ちましょう…</p>'
+  h+='<div class="card">'+(!M.alive?'<p>あなたは死亡しています。</p>':!act?decoyOn(key,al):(DONE===key&&!wf)?'<p>✅ 行動しました。朝を待ちましょう…</p>'
    :`<h2>${act}を選ぶ${wf?'（夜が終わるまで変更できます）':''}</h2>`+btns(al.filter(p=>p.id!==M.id),'doAct'))+'</div>';
   if(wf)h+=wolfChat();
  }
