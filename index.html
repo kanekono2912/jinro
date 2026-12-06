@@ -115,6 +115,7 @@ button.opt.sel{border-color:var(--ac);background:var(--ac2)}
 .tbar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:0 0 10px}.tbar i{display:block;height:100%;width:100%;background:var(--ac);transition:width 1s linear}
 #tm.red{color:var(--red)}
 .chip.tv{background:rgba(46,160,67,.18);color:#2f9e4f}.chip.tw{background:rgba(220,60,60,.18);color:#d64545}.chip.t3{background:rgba(140,90,230,.2);color:#8a5be0}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tpl button{width:auto;padding:8px 12px;font-size:14px;margin:0}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -296,12 +297,8 @@ function rc(k,d){CNT[k]=Math.max(0,(CNT[k]||0)+d);redraw()}
 function saveRoles(){const c={};for(const k in CNT)if(CNT[k]>0)c[k]=CNT[k];rpc('set_roles',{p_room:R.id,p_counts:c}).then(()=>{CNT=null;toast('役職構成を保存しました');return refresh()}).then(()=>render()).catch(()=>{})}
 function autoRoles(){if(P.length<5)return toast('5人以上で使えます');CNT=defCounts(P.length);saveRoles()}
 function delRole(id){if(!confirm('この役職を削除しますか'))return;if(LOCAL){const a=lload().filter(x=>x.id!==id);lsave(a);LIB=a;if(CNT)delete CNT[id];redraw();return}rpc('delete_role',{p_id:id}).then(async()=>{if(CNT)delete CNT[id];await loadLib();redraw()}).catch(()=>{})}
-const PRE={nekomata:{name:'猫又',desc:'処刑されると生存者1人を道連れにする。襲撃で死ぬと人狼1人を道連れにする。',team:'village',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'random_alive',on_attack:'random_wolf',medium:false,win_cond:'team'},
- god:{name:'神',desc:'全員の役職を知っている。最後まで生き残れば勝利する。',team:'third',action:'none',counts_as:'none',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:true,win_on_exec:false,win_cond:'survive'},
- teru:{name:'てるてる坊主',desc:'処刑されると、その時点で単独で勝利する。',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,win_on_exec:true,win_cond:'special'},
- fox:{name:'妖狐',desc:'襲撃されても死なないが、占われると死ぬ。最後まで生き残れば勝利。',team:'third',action:'none',counts_as:'none',divine_as:'human',attack_immune:true,die_on_divined:true,on_exec:'none',on_attack:'none',medium:false,win_cond:'survive'}};
 const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']],
- action:[['none','なし'],['divine','夜に1人を占う'],['guard','夜に1人を護衛する']],
+ action:[['none','なし'],['divine','夜に1人を占う'],['guard','夜に1人を護衛する'],['attack','夜に襲撃に参加する（人狼と同じ）']],
  counts_as:[['human','人間として数える'],['wolf','人狼として数える'],['none','数えない']],
  divine_as:[['human','人間と出る'],['wolf','人狼と出る']],
  attack_immune:[[false,'死亡する'],[true,'死なない']],
@@ -310,16 +307,55 @@ const OPT={team:[['village','村人陣営'],['wolf','人狼陣営'],['third','�
  on_attack:[['none','何も起きない'],['random_wolf','人狼からランダムで1人を道連れ'],['random_alive','生存者からランダムで1人を道連れ']],
  medium:[[false,'なし'],[true,'あり（前日の処刑者の判定を知る）']],
  know_all:[[false,'なし'],[true,'あり（全員の役職を知っている）']],
+ know_wolves:[[false,'なし'],[true,'あり（人狼が誰か知っている）']],
  win_on_exec:[[false,'なし'],[true,'処刑されたら、その時点で単独勝利']],
- win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る（村人・人狼より優先して勝利）'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存'],['special','特殊（他の効果でのみ勝利）']]};
-const LBL={team:'陣営',action:'夜の行動',counts_as:'勝敗判定での数え方',divine_as:'占われた時の結果',attack_immune:'襲撃されたら',die_on_divined:'占われたら',on_exec:'処刑されたら',on_attack:'襲撃で死んだら',medium:'霊媒の能力',know_all:'全員の役職',win_on_exec:'処刑されたとき',win_cond:'勝利条件'};
-function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,win_on_exec:false,win_cond:'survive'};formScreen()}
+ win_cond:[['team','所属陣営の勝利'],['survive','最後まで生き残る（村人・人狼より優先して勝利）'],['survive_with_village','村人陣営が勝ち、かつ生存'],['survive_with_wolf','人狼陣営が勝ち、かつ生存'],['survive_any','どの陣営が勝っても、生き残っていれば一緒に勝利'],['special','特殊（他の効果でのみ勝利）']]};
+const LBL={team:'陣営',action:'夜の行動',counts_as:'勝敗判定での数え方',divine_as:'占われた時の結果',attack_immune:'襲撃されたら',die_on_divined:'占われたら',on_exec:'処刑されたら',on_attack:'襲撃で死んだら',medium:'霊媒の能力',know_all:'全員の役職',know_wolves:'人狼の正体',win_on_exec:'処刑されたとき',win_cond:'勝利条件'};
+const TD=o=>({name:'',desc:'',team:'village',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,know_wolves:false,win_on_exec:false,win_cond:'team',...o});
+const TPLS=[
+ {g:'village',d:TD({name:'猫又',desc:'処刑されると生存者1人を道連れにする。襲撃で死ぬと人狼1人を道連れにする。',on_exec:'random_alive',on_attack:'random_wolf'})},
+ {g:'village',d:TD({name:'猟人',desc:'処刑・襲撃で死亡すると、生存者1人（ランダム）を道連れにする。',on_exec:'random_alive',on_attack:'random_alive'})},
+ {g:'village',d:TD({name:'呪い人形',desc:'処刑されると、自分に投票した人から1人を道連れにする。',on_exec:'voter'})},
+ {g:'village',d:TD({name:'復讐者',desc:'襲撃で死ぬと、人狼1人を道連れにする。',on_attack:'random_wolf'})},
+ {g:'village',d:TD({name:'不死身の村人',desc:'襲撃されても死なない。（強力なので人数に注意）',attack_immune:true})},
+ {g:'village',d:TD({name:'狼少年',desc:'人狼ではないが、占われると「人狼」と出る。霊媒でも人狼と出る。',divine_as:'wolf'})},
+ {g:'village',d:TD({name:'霊視占い師',desc:'夜に1人を占い、前日の処刑者の判定も知ることができる。',action:'divine',medium:true})},
+ {g:'village',d:TD({name:'鉄壁の騎士',desc:'夜に1人を護衛でき、自分も襲撃で死なない。（強力）',action:'guard',attack_immune:true})},
+ {g:'village',d:TD({name:'預言者',desc:'全員の役職を知っている村人。（非常に強力。1人までがおすすめ）',know_all:true})},
+ {g:'wolf',d:TD({name:'白狼',desc:'人狼として襲撃に参加するが、占われても霊媒でも「人狼ではない」と出る。',team:'wolf',counts_as:'wolf',action:'attack'})},
+ {g:'wolf',d:TD({name:'傷ついた人狼',desc:'人狼として襲撃に参加するが、占われると死亡する。',team:'wolf',counts_as:'wolf',divine_as:'wolf',action:'attack',die_on_divined:true})},
+ {g:'wolf',d:TD({name:'狂犬',desc:'人狼として襲撃に参加し、処刑されると生存者1人を道連れにする。',team:'wolf',counts_as:'wolf',divine_as:'wolf',action:'attack',on_exec:'random_alive'})},
+ {g:'wolf',d:TD({name:'占い狂人',desc:'人間扱いで人狼陣営。夜に1人を占える（結果は本物）。',team:'wolf',action:'divine'})},
+ {g:'wolf',d:TD({name:'霊視狂人',desc:'人間扱いで人狼陣営。前日の処刑者の判定を知ることができる。',team:'wolf',medium:true})},
+ {g:'wolf',d:TD({name:'護衛狂人',desc:'人間扱いで人狼陣営。夜に1人を護衛できる。',team:'wolf',action:'guard'})},
+ {g:'wolf',d:TD({name:'怨念の狂人',desc:'人間扱いで人狼陣営。処刑されると、投票した人から1人を道連れにする。',team:'wolf',on_exec:'voter'})},
+ {g:'wolf',d:TD({name:'狂信者',desc:'人間扱いで人狼陣営。最初から人狼が誰か知っている。',team:'wolf',know_wolves:true})},
+ {g:'wolf',d:TD({name:'疑われる狂人',desc:'人間扱いで人狼陣営。占われると「人狼」と出る。',team:'wolf',divine_as:'wolf'})},
+ {g:'third',d:TD({name:'妖狐',desc:'襲撃されても死なないが、占われると死亡する。最後まで生き残れば勝利する。',team:'third',counts_as:'none',attack_immune:true,die_on_divined:true,win_cond:'survive'})},
+ {g:'third',d:TD({name:'銀狐',desc:'襲撃されても、占われても死なない。最後まで生き残れば勝利する。（強力）',team:'third',counts_as:'none',attack_immune:true,win_cond:'survive'})},
+ {g:'third',d:TD({name:'子狐',desc:'襲撃で死ぬが、占われても死なない。最後まで生き残れば勝利する。',team:'third',counts_as:'none',win_cond:'survive'})},
+ {g:'third',d:TD({name:'神',desc:'全員の役職を知っている。最後まで生き残れば勝利する。',team:'third',counts_as:'none',know_all:true,win_cond:'survive'})},
+ {g:'third',d:TD({name:'てるてる坊主',desc:'処刑されると、その時点で単独で勝利する。',team:'third',win_on_exec:true,win_cond:'special'})},
+ {g:'third',d:TD({name:'道化師',desc:'処刑されると、その時点で単独で勝利する。（てるてる坊主と同じ効果）',team:'third',win_on_exec:true,win_cond:'special'})},
+ {g:'third',d:TD({name:'蝙蝠',desc:'どの陣営が勝っても、生き残っていれば一緒に勝利する。',team:'third',counts_as:'none',win_cond:'survive_any'})},
+ {g:'third',d:TD({name:'傍観者',desc:'全員の役職を知っている観戦役。生き残っていれば、どの陣営が勝っても一緒に勝利する。',team:'third',counts_as:'none',know_all:true,win_cond:'survive_any'})},
+ {g:'third',d:TD({name:'悪霊',desc:'処刑されると生存者1人を道連れにする。最後まで生き残れば勝利する。',team:'third',on_exec:'random_alive',win_cond:'survive'})},
+ {g:'third',d:TD({name:'野良猫',desc:'襲撃で死ぬと生存者1人を道連れにする。最後まで生き残れば勝利する。',team:'third',on_attack:'random_alive',win_cond:'survive'})},
+ {g:'third',d:TD({name:'孤高の占い師',desc:'夜に1人を占える第3陣営。最後まで生き残れば勝利する。',team:'third',action:'divine',win_cond:'survive'})},
+ {g:'third',d:TD({name:'孤高の騎士',desc:'夜に1人を護衛できる第3陣営。最後まで生き残れば勝利する。',team:'third',action:'guard',win_cond:'survive'})}];
+function tplCard(){
+ const G=[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']];
+ return `<div class="card"><div class="sub">テンプレートから作る（タップで入力欄に反映。あとから自由に変更できます）</div>${G.map(([k,n])=>`<details style="margin:8px 0"><summary style="padding:6px 0"><b>${n}</b>（${TPLS.filter(t=>t.g===k).length}種）</summary><div class="tpl">${TPLS.map((t,i)=>t.g===k?`<button class="sec" onclick="openTpl(${i})">${esc(t.d.name)}</button>`:'').join('')}</div></details>`).join('')}</div>`;
+}
+function openTpl(i){FORM={...TPLS[i].d};formScreen()}
+const PRE={};
+function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,know_wolves:false,win_on_exec:false,win_cond:'survive'};formScreen()}
 function ff(k,v){FORM[k]=v}
 function fsel(k){return `<div class="row"><span>${LBL[k]}</span><select onchange="ff('${k}',this.value==='true'?true:this.value==='false'?false:this.value)">${OPT[k].map(([v,l])=>`<option value="${v}" ${String(FORM[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`}
 function formScreen(){
  document.body.className='';
  $.innerHTML=`<h1>役職を作る</h1>
- <div class="card"><div class="sub">テンプレートから作る</div><button class="sec" onclick="openForm('nekomata')">猫又（第3陣営）</button><button class="sec" onclick="openForm('fox')">妖狐（第3陣営）</button><button class="sec" onclick="openForm('god')">神（第3陣営）</button><button class="sec" onclick="openForm('teru')">てるてる坊主（第3陣営）</button></div>
+ ${tplCard()}
  <div class="card"><input type="text" placeholder="役職名" maxlength="12" value="${esc(FORM.name)}" oninput="ff('name',this.value)">
  <input type="text" placeholder="役職の説明（プレイヤーに表示されます）" maxlength="200" value="${esc(FORM.desc)}" oninput="ff('desc',this.value)">
  <div class="row"><label class="av" style="width:64px;height:64px;border-radius:16px">${FORM.img?`<img src="${FORM.img}">`:'🖼'}<input type="file" accept="image/*" hidden onchange="pickRoleImg(this)"></label><span class="sub">役職の画像（任意）。登録しなければ、画像なしで進行します${FORM.img?' <a onclick="FORM.img=null;formScreen()" style="color:var(--red)">削除</a>':''}</span></div>${Object.keys(OPT).map(fsel).join('')}
@@ -390,7 +426,7 @@ function lFinish(G,win){
  const tw=G.pl.filter(p=>p.alive&&ldef(G,p).team==='third'&&ldef(G,p).win_cond==='survive');
  if(tw.length){G.pre=win;G.winner='third';G.winners=tw.map(p=>p.id);return}
  G.winner=win;
- G.winners=G.pl.filter(p=>{const d=ldef(G,p),wc=d.win_cond||'team';return (wc==='team'&&d.team===win)||(wc==='survive'&&p.alive)||(wc==='survive_with_village'&&p.alive&&win==='village')||(wc==='survive_with_wolf'&&p.alive&&win==='wolf')}).map(p=>p.id);
+ G.winners=G.pl.filter(p=>{const d=ldef(G,p),wc=d.win_cond||'team';return (wc==='team'&&d.team===win)||(wc==='survive'&&p.alive)||(wc==='survive_with_village'&&p.alive&&win==='village')||(wc==='survive_with_wolf'&&p.alive&&win==='wolf')||(wc==='survive_any'&&p.alive)}).map(p=>p.id);
 }
 function lRevenge(G,dead,trg,voters){
  const md=ldef(G,dead)[trg==='exec'?'on_exec':'on_attack'];if(!md||md==='none')return null;
@@ -447,7 +483,7 @@ function lReveal(i,open){
  if(!open)return lPass(p,'役職確認',`lReveal(${i},true)`);
  const d=ldef(LG,p),mates=d.action==='attack'?LG.pl.filter(q=>q!==p&&ldef(LG,q).action==='attack').map(q=>q.name):null;
  document.body.className='';
- $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)} ${tchip(d.team)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}</div>${d.know_all?lAll():''}<button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
+ $.innerHTML=`<div class="card" style="text-align:center"><p class="sub">${esc(p.name)} の役職</p>${icon(p.role,96,1)}<div class="big">${esc(RI(p.role).n)} ${tchip(d.team)}</div><p>${esc(d.desc||'')}</p><p class="sub">陣営：${TEAM[d.team]||''}</p>${mates?`<p>仲間の人狼：<b>${mates.length?mates.map(esc).join('、'):'なし'}</b></p>`:''}${d.know_wolves?`<p>人狼は：<b>${LG.pl.filter(q=>ldef(LG,q).action==='attack').map(q=>esc(q.name)).join('、')||'なし'}</b></p>`:''}</div>${d.know_all?lAll():''}<button onclick="lReveal(${i+1},false)">確認した（次へ）</button>`;
 }
 const lchips=()=>'<p>'+LG.pl.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
 function lDay(){
