@@ -50,9 +50,9 @@ input[type=range]{width:100%}
 .vig{box-shadow:inset 0 0 140px 50px rgba(150,0,0,.42)}.vig2{box-shadow:inset 0 0 140px 40px rgba(110,0,0,.32)}
 .wf{background:#9a7a50}.rf{background:#7a0000}
 .sus{position:absolute;top:42%}
-.exec .vig{animation:vg 5.2s both}.exec .sus{animation:sus 5.2s both}.exec .shk{animation:shk 5.2s both}.exec .ext{animation:ext 5.2s both}
-.exec .bomb{animation:bomb 5.2s both}.exec .bst{animation:bst 5.2s both}.exec .ring{animation:rng 5.2s both}.exec .soot{animation:sootk 5.2s both}
-.exec .smk{animation:smk 3.2s ease-out calc(2.7s + var(--d)) both}.exec .haze{animation:hz 3.6s ease-out 2.75s both}
+.exec .shk{animation:shk 5.2s -1.3s both}.exec .ext{animation:ext 5.2s -1.3s both}
+.exec .bomb{animation:bomb 5.2s -1.3s both}.exec .bst{animation:bst 5.2s -1.3s both}.exec .ring{animation:rng 5.2s -1.3s both}.exec .soot{animation:sootk 5.2s -1.3s both}
+.exec .smk{animation:smk 3.2s ease-out calc(1.4s + var(--d)) both}.exec .haze{animation:hz 3.6s ease-out 1.45s both}
 .bomb{position:absolute;left:44px;top:44px;width:112px;height:112px;z-index:3}.bomb svg{width:100%;height:100%}
 .bst{position:absolute;left:20px;top:20px;width:160px;height:160px;font-size:128px;line-height:160px;text-align:center;z-index:4}
 .ring{position:absolute;left:10px;top:10px;width:180px;height:180px;border:6px solid rgba(255,190,110,.7);border-radius:50%;z-index:3}
@@ -65,9 +65,7 @@ input[type=range]{width:100%}
 @keyframes sootk{0%,52%{opacity:0}56%,100%{opacity:1}}
 @keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(2.8)}}
 @keyframes hz{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
-@keyframes ext{0%,26%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:none;filter:none}52%{transform:none;filter:none}54%{transform:translateX(-16px) rotate(-6deg);filter:brightness(.5) grayscale(.5)}60%,80%{transform:translateX(-6px) rotate(-2deg);filter:brightness(.55) grayscale(.7)}100%{opacity:0;transform:translateY(40px) rotate(-8deg);filter:brightness(.4) grayscale(1)}}.exec .wf{animation:wf 5.2s both}.exec .nm{animation:nmx 5.2s both}.exec .stp{animation:stp 5.2s both}
-@keyframes vg{0%{opacity:0}4%{opacity:1}9%{opacity:.25}14%{opacity:1}19%{opacity:.25}24%{opacity:.9}28%,100%{opacity:0}}
-@keyframes sus{0%{opacity:0}4%,24%{opacity:1}27%,100%{opacity:0}}
+@keyframes ext{0%,26%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:none;filter:none}52%{transform:none;filter:none}54%{transform:translateX(-16px) rotate(-6deg);filter:brightness(.5) grayscale(.5)}60%,80%{transform:translateX(-6px) rotate(-2deg);filter:brightness(.55) grayscale(.7)}100%{opacity:0;transform:translateY(40px) rotate(-8deg);filter:brightness(.4) grayscale(1)}}.exec .wf{animation:wf 5.2s -1.3s both}.exec .nm{animation:nmx 5.2s -1.3s both}.exec .stp{animation:stp 5.2s -1.3s both}
 @keyframes shk{0%,51%{transform:none}53%{transform:translate(8px,-5px)}56%{transform:translate(-6px,4px)}59%{transform:translate(3px,-2px)}62%,100%{transform:none}}
 @keyframes wf{0%,51%{opacity:0}52%{opacity:.2}58%,100%{opacity:0}}
 @keyframes nmx{0%,28%{opacity:0}38%,80%{opacity:1}90%,100%{opacity:0}}
@@ -116,6 +114,11 @@ button.opt.sel{border-color:var(--ac);background:var(--ac2)}
 #tm.red{color:var(--red)}
 .chip.tv{background:rgba(46,160,67,.18);color:#2f9e4f}.chip.tw{background:rgba(220,60,60,.18);color:#d64545}.chip.t3{background:rgba(140,90,230,.2);color:#8a5be0}
 .tpl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tpl button{width:auto;padding:8px 12px;font-size:14px;margin:0}
+.lgd{font-size:12px;font-weight:700;color:var(--sub);margin:12px 0 4px;letter-spacing:.06em}
+.lgr{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);margin:4px 0;font-size:15px;line-height:1.45}
+.lgr .lgi{flex:none;width:24px;text-align:center;font-size:17px}
+.lgr.lgdead{background:rgba(220,60,60,.13)}.lgr.lgwin{background:rgba(245,166,35,.2);font-weight:700}.lgr.lgsys{opacity:.8}
+.lgwrap{max-height:340px;overflow:auto;-webkit-overflow-scrolling:touch}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -189,10 +192,10 @@ function playAnim(a){return new Promise(res=>{
  if(a.t==='banner'){el.className='ov bn '+a.cls;h=`<div class="t1">${a.txt}</div><div class="t2">${a.sub||''}</div>`;dur=a.dur||1500}
  else if(a.t==='endvote'){el.className='ov bn endv';h='<div class="ic">🗳️</div><div class="t1">投票終了</div><div class="t2">結果は…</div>';SFX.roll()}
  else if(a.t==='dawn'){el.className='ov bn dawn';h='<div class="sun">🌅</div><div class="t1">夜が明ける</div><div class="t2">全員の行動が終わりました</div>';dur=1900}
- else if(a.t==='exec'){el.className='ov exec';dur=6600;
+ else if(a.t==='exec'){el.className='ov exec';dur=5300;
   const pf=[[24,70,-60,-150,0],[70,50,10,-170,.1],[110,70,70,-140,.05],[40,100,-80,-100,.2],[100,100,80,-110,.15],[70,80,0,-120,.25],[50,40,-30,-180,.3],[90,40,40,-190,.35]].map(([l,t,x,y,d])=>`<i class="smk" style="left:${l}px;top:${t}px;--x:${x}px;--y:${y}px;--d:${d}s"></i>`).join('');
-  h=`<div class="vig"></div><div class="sus t1">処刑されるのは…</div><div class="shk"><div class="stg">${tl(p,'ext','<i class="soot"></i>')}<div class="bomb"><svg viewBox="0 0 80 80"><circle cx="38" cy="48" r="26" fill="#25262e"/><ellipse cx="29" cy="39" rx="8" ry="5" fill="#fff" opacity=".25" transform="rotate(-30 29 39)"/><rect x="30" y="16" width="16" height="10" rx="3" fill="#6b6f80"/><path d="M42 16q6-10 14-8" stroke="#c9a24a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="8" r="4.5" fill="#ffb84d"/><circle cx="58" cy="8" r="2" fill="#fff3b0"/></svg></div><div class="ring"></div><div class="bst">💥</div>${pf}</div><div class="nm">${nm}</div></div><div class="wf"></div><div class="haze"></div><div class="stp">処刑</div>`;
-  SFX.beat();later(2000,SFX.whistle);later(2680,()=>{SFX.boom();vib([80,40,160])})}
+  h=`<div class="shk"><div class="stg">${tl(p,'ext','<i class="soot"></i>')}<div class="bomb"><svg viewBox="0 0 80 80"><circle cx="38" cy="48" r="26" fill="#25262e"/><ellipse cx="29" cy="39" rx="8" ry="5" fill="#fff" opacity=".25" transform="rotate(-30 29 39)"/><rect x="30" y="16" width="16" height="10" rx="3" fill="#6b6f80"/><path d="M42 16q6-10 14-8" stroke="#c9a24a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="8" r="4.5" fill="#ffb84d"/><circle cx="58" cy="8" r="2" fill="#fff3b0"/></svg></div><div class="ring"></div><div class="bst">💥</div>${pf}</div><div class="nm">${nm}</div></div><div class="wf"></div><div class="haze"></div><div class="stp">処刑</div>`;
+  later(700,SFX.whistle);later(1380,()=>{SFX.boom();vib([80,40,160])})}
  else if(a.t==='slash'){el.className='ov slash';dur=3900;
   h=`<div class="vig2"></div><div class="shk"><div class="stg">${tl(p,'ha')}${tl(p,'hb')}<i class="cutw"><i class="cut"></i></i></div><div class="nm">${nm}</div></div><div class="rf"></div><div class="stp">襲撃</div>`;
   later(900,()=>{SFX.slash();vib([40,30,100])})}
@@ -344,12 +347,21 @@ const TPLS=[
  {g:'third',d:TD({name:'孤高の占い師',desc:'夜に1人を占える第3陣営。最後まで生き残れば勝利する。',team:'third',action:'divine',win_cond:'survive'})},
  {g:'third',d:TD({name:'孤高の騎士',desc:'夜に1人を護衛できる第3陣営。最後まで生き残れば勝利する。',team:'third',action:'guard',win_cond:'survive'})}];
 function tplCard(){
- const G=[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']];
- return `<div class="card"><div class="sub">テンプレートから作る（タップで入力欄に反映。あとから自由に変更できます）</div>${G.map(([k,n])=>`<details style="margin:8px 0"><summary style="padding:6px 0"><b>${n}</b>（${TPLS.filter(t=>t.g===k).length}種）</summary><div class="tpl">${TPLS.map((t,i)=>t.g===k?`<button class="sec" onclick="openTpl(${i})">${esc(t.d.name)}</button>`:'').join('')}</div></details>`).join('')}</div>`;
+ const G=[['village','村人陣営'],['wolf','人狼陣営'],['third','第3陣営']];if(TPLSEL!==null)TPLOPEN[TPLS[TPLSEL].g]=true;
+ return `<div class="card"><div class="sub">テンプレートから作る（タップすると説明が出ます。そのまま追加することも、編集してから追加することもできます）</div>${G.map(([k,n])=>`<details style="margin:8px 0" ${TPLOPEN[k]?'open':''} ontoggle="TPLOPEN['${k}']=this.open"><summary style="padding:6px 0"><b>${n}</b>（${TPLS.filter(t=>t.g===k).length}種）</summary><div class="tpl">${TPLS.map((t,i)=>t.g===k?`<button class="${TPLSEL===i?'':'sec'}" onclick="previewTpl(${i})">${esc(t.d.name)}</button>`:'').join('')}</div></details>`).join('')}${TPLSEL!==null?tplPreview(TPLSEL):''}</div>`;
 }
-function openTpl(i){FORM={...TPLS[i].d};formScreen()}
+let TPLSEL=null,TPLSCROLL=false,TPLOPEN={};
+function previewTpl(i){TPLSEL=i;TPLSCROLL=true;formScreen()}
+function editTpl(i){FORM={...TPLS[i].d};TPLSEL=null;formScreen()}
+function addTpl(i){FORM={...TPLS[i].d};saveRole()}
+function optL(k,v){const o=OPT[k].find(x=>String(x[0])===String(v));return o?o[1]:''}
+function tplPreview(i){
+ const d=TPLS[i].d,def={action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,know_wolves:false,win_on_exec:false,win_cond:'team'};
+ const rows=[['team','陣営']];['action','counts_as','divine_as','attack_immune','die_on_divined','on_exec','on_attack','medium','know_all','know_wolves','win_on_exec','win_cond'].forEach(k=>{if(String(d[k])!==String(def[k]))rows.push([k,LBL[k]])});
+ return `<div id="tplp" style="margin-top:12px;padding:12px;border:2px solid var(--ac);border-radius:12px"><div style="font-size:18px;font-weight:800">${esc(d.name)} ${tchip(d.team)}</div><p style="margin:8px 0">${esc(d.desc)}</p>${rows.map(([k,l])=>`<div class="row" style="margin:3px 0"><span class="sub">${l}</span><span style="text-align:right">${optL(k,d[k])}</span></div>`).join('')}<button onclick="addTpl(${i})">この役職を追加する</button><button class="sec" onclick="editTpl(${i})">内容を編集してから追加</button></div>`;
+}
 const PRE={};
-function openForm(p){FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,know_wolves:false,win_on_exec:false,win_cond:'survive'};formScreen()}
+function openForm(p){TPLSEL=null;FORM=p?{...PRE[p]}:{name:'',desc:'',team:'third',action:'none',counts_as:'human',divine_as:'human',attack_immune:false,die_on_divined:false,on_exec:'none',on_attack:'none',medium:false,know_all:false,know_wolves:false,win_on_exec:false,win_cond:'survive'};formScreen()}
 function ff(k,v){FORM[k]=v}
 function fsel(k){return `<div class="row"><span>${LBL[k]}</span><select onchange="ff('${k}',this.value==='true'?true:this.value==='false'?false:this.value)">${OPT[k].map(([v,l])=>`<option value="${v}" ${String(FORM[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`}
 function formScreen(){
@@ -361,11 +373,12 @@ function formScreen(){
  <div class="row"><label class="av" style="width:64px;height:64px;border-radius:16px">${FORM.img?`<img src="${FORM.img}">`:'🖼'}<input type="file" accept="image/*" hidden onchange="pickRoleImg(this)"></label><span class="sub">役職の画像（任意）。登録しなければ、画像なしで進行します${FORM.img?' <a onclick="FORM.img=null;formScreen()" style="color:var(--red)">削除</a>':''}</span></div>${Object.keys(OPT).map(fsel).join('')}
  <p class="sub">第3陣営の「最後まで生き残る」は、生き残っていれば村人・人狼の勝利より優先され、第3陣営だけが勝ちます（村人・人狼は敗北）。作った役職は自分のアカウントに保存され、次のルームでも使えます。</p></div>
  <button onclick="saveRole()">保存する</button><button class="sec" onclick="closeForm()">戻る</button>`;
+ if(TPLSCROLL){TPLSCROLL=false;const tp=document.getElementById('tplp');if(tp&&tp.scrollIntoView)tp.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
-function closeForm(){FORM=null;redraw()}
+function closeForm(){FORM=null;TPLSEL=null;redraw()}
 function saveRole(){
  if(!FORM.name.trim())return toast('役職名を入力してください');
- (LOCAL?lsaveRole():rpc('save_role',{p_def:FORM})).then(async()=>{await loadLib();FORM=null;toast('役職を保存しました。人数を設定してください');redraw()}).catch(()=>{})
+ (LOCAL?lsaveRole():rpc('save_role',{p_def:FORM})).then(async()=>{await loadLib();FORM=null;TPLSEL=null;toast('役職を保存しました。人数を設定してください');redraw()}).catch(()=>{})
 }
 
 function decoyOn(key,al){
@@ -581,7 +594,7 @@ function lResult(){
  document.body.className='';const w=LG.winner;
  $.innerHTML=`<h1>ゲーム終了</h1><div class="card"><div class="big ${w==='wolf'?'red':''}">${w==='third'?'第3陣営の勝利':w==='wolf'?'人狼陣営の勝利':'村人陣営の勝利'}${w==='third'?'<br><span class="sub">最後まで生き残った第3陣営が、村人・人狼より優先して勝利しました</span>':''}</div></div>
  <div class="card"><h2>全員の役職</h2>${LG.pl.map(p=>`<div class="row"><span class="${p.alive?'':'dead'}">${av(p)}${esc(p.name)}</span><span>${icon(p.role,28)}${esc(RI(p.role).n)} ${tchip(RI(p.role).team)} ${LG.winners.includes(p.id)?'🏆':''}</span></div>`).join('')}</div>
- <div class="card"><h2>進行履歴</h2><div class="log">${LG.log.map(esc).join('<br>')}</div></div>
+ <div class="card"><h2>進行履歴</h2>${lgHTML(lgLocal())}</div>
  <button onclick="lBegin()">同じ設定で再戦</button><button class="sec" onclick="lSetup()">設定に戻る</button><button class="sec" onclick="lExit()">ホームへ</button>`;
 }
 
@@ -706,7 +719,25 @@ function lobby(){
  <button class="sec" onclick="leave()">ホームに戻る</button>`;
 }
 const chips=()=>'<p>'+P.map(p=>`<span class="chip ${p.alive?'':'d dead'}">${av(p).replace('class="pic"','class="pic" style="width:20px;height:20px"')}${esc(p.name)}</span>`).join('')+'</p>';
-const logCard=()=>`<div class="card"><h2>進行</h2><div class="log">${E.slice().reverse().slice(0,30).map(e=>esc(e.body)).join('<br>')}</div></div>`;
+function lgIcon(b){
+ if(/勝利/.test(b))return['🏆','lgwin'];
+ if(/誰も死亡|犠牲者なし/.test(b))return['🌅',''];
+ if(/襲撃され|死亡|道連れ/.test(b))return['💀','lgdead'];
+ if(/処刑されました|を処刑/.test(b))return['⚖️','lgdead'];
+ if(/同票/.test(b))return['🔁',''];
+ if(/決まりませんでした|処刑なし/.test(b))return['🕊️',''];
+ if(/投票の時間/.test(b))return['🗳️','lgsys'];
+ if(/昼です|ゲーム開始/.test(b))return['☀️','lgsys'];
+ return['•','']}
+function lgHTML(items){
+ const by={};items.forEach(x=>{(by[x.day]=by[x.day]||[]).push(x)});
+ const days=Object.keys(by).map(Number).sort((a,b)=>b-a);
+ return `<div class="lgwrap">${days.map(d=>`<div class="lgd">${d?d+'日目':'ゲーム'}</div>${by[d].map(x=>{const [ic,c]=lgIcon(x.body);return `<div class="lgr ${c}"><span class="lgi">${ic}</span><span>${esc(x.body)}</span></div>`}).join('')}`).join('')||'<span class="sub">まだありません</span>'}</div>`;
+}
+function lgLocal(){
+ let last=1;return LG.log.map(l=>{const m=l.match(/^(\d+)日目の(?:昼|夜)：(.*)$/);if(m){last=+m[1];return{day:last,body:m[2]}}return{day:/勝利/.test(l)?last:1,body:l}});
+}
+const logCard=()=>`<div class="card"><h2>進行</h2>${lgHTML(E.map(e=>({day:e.day||1,body:e.body})))}</div>`;
 function play(){
  if(GM)return gmPlay();
  const al=P.filter(p=>p.alive),key=R.status+R.day+'-'+R.revote;
